@@ -32,7 +32,7 @@ const RENTALS: Rental[] = [
     size: "48×14 ft",
     status: "Live",
     ends: "Aug 12",
-    spend: "$4,200",
+    spend: "₹4,200",
     reach: "1.2M",
     artwork: "Approved",
     image:
@@ -46,7 +46,7 @@ const RENTALS: Rental[] = [
     size: "60×20 ft",
     status: "Ends soon",
     ends: "Jul 28",
-    spend: "$2,900",
+    spend: "₹2,900",
     reach: "860K",
     artwork: "Needs update",
     image:
@@ -153,7 +153,7 @@ export function RentalsClient() {
             >
               <StatCard
                 label="Next payment"
-                value="$8,400"
+                value="₹8,400"
                 pill={{ text: "Due in 4 days", tone: "success" }}
                 footer={
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">

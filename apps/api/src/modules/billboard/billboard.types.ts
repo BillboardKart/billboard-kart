@@ -115,6 +115,14 @@ export type BillboardListItem = {
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
   billboardType: { id: string; name: string; code: string; category: { name: string } };
   address: {
     neighborhood: string | null;

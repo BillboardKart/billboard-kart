@@ -109,7 +109,7 @@ export default function ReviewClient() {
                     </div>
                   </div>
                   <div className="text-sm font-semibold">
-                    ${b.weeklyPrice.toLocaleString()}
+                    ₹{b.weeklyPrice.toLocaleString("en-IN")}
                   </div>
                 </div>
               ))}
@@ -128,17 +128,17 @@ export default function ReviewClient() {
             <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="font-medium">${subtotal.toLocaleString()}.00</dd>
+                <dd className="font-medium">₹{subtotal.toLocaleString("en-IN")}.00</dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Tax (8.5%)</dt>
-                <dd className="font-medium">${tax.toFixed(2)}</dd>
+                <dd className="font-medium">₹{tax.toFixed(2)}</dd>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <dt className="text-base font-bold">Total</dt>
                 <dd className="text-2xl font-bold text-red-600">
-                  $
-                  {total.toLocaleString(undefined, {
+                  ₹
+                  {total.toLocaleString("en-IN", {
                     minimumFractionDigits: 2,
                   })}
                 </dd>

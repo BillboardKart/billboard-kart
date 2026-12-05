@@ -2,7 +2,14 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, ZoomControl } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  ZoomControl,
+  useMap,
+} from "react-leaflet";
+import { useEffect } from "react";
 import type { Billboard } from "@/lib/billboards";
 import { CARTO_ATTRIBUTION, getCartoTileUrl } from "@/lib/map";
 
@@ -50,9 +57,38 @@ function priceIcon(
       border: 1px solid rgba(0,0,0,0.06);
     ">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      $${price.toLocaleString()}
+      ₹${price.toLocaleString("en-IN")}
     </div>`,
   });
+}
+
+function isValidCoord(lat: number, lng: number) {
+  return (
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    !(lat === 0 && lng === 0) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lng) <= 180
+  );
+}
+
+function MapController({
+  billboards,
+  activeId,
+}: {
+  billboards: Billboard[];
+  activeId: string | null;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    const active = billboards.find((b) => b.id === activeId);
+    if (active && isValidCoord(active.lat, active.lng)) {
+      map.flyTo([active.lat, active.lng], 15, { animate: true });
+    }
+  }, [activeId, billboards, map]);
+
+  return null;
 }
 
 export default function MapInner({
@@ -60,7 +96,12 @@ export default function MapInner({
   activeId,
   onSelect,
 }: MapInnerProps) {
-  const center: [number, number] = [40.762, -73.982];
+  const firstValid = billboards.find((b) =>
+    isValidCoord(b.lat, b.lng),
+  );
+  const center: [number, number] = firstValid
+    ? [firstValid.lat, firstValid.lng]
+    : [40.762, -73.982];
 
   return (
     <MapContainer
@@ -79,11 +120,12 @@ export default function MapInner({
     >
       <TileLayer attribution={CARTO_ATTRIBUTION} url={getCartoTileUrl()} />
       <ZoomControl position="topright" />
+      <MapController billboards={billboards} activeId={activeId} />
       {billboards.map((b) => (
         <Marker
           key={b.id}
           position={[b.lat, b.lng]}
-          icon={priceIcon(b.weeklyPrice, b.id === activeId, b.status)}
+          icon={priceIcon(b.monthlyPrice, b.id === activeId, b.status)}
           eventHandlers={{ click: () => onSelect(b.id) }}
         />
       ))}

@@ -168,6 +168,7 @@ const billboardListSelect = {
   ratingAvg: true,
   ratingCount: true,
   minBookingDuration: true,
+  visibilityLabel: true,
   createdAt: true,
   billboardType: {
     select: {
@@ -202,6 +203,15 @@ const billboardListSelect = {
   billboardTags: {
     select: { tag: { select: { slug: true, label: true } } },
   },
+  designGuidelines: {
+    select: {
+      resolution: true,
+      aspectRatio: true,
+      maxFileSizeMb: true,
+      allowedFileTypes: true,
+      notes: true,
+    },
+  },
 } satisfies Prisma.BillboardSelect;
 
 type BillboardRow = Prisma.BillboardGetPayload<{
@@ -224,6 +234,16 @@ function mapBillboardListItem(item: BillboardRow): BillboardListItem {
     ratingAvg: item.ratingAvg,
     ratingCount: item.ratingCount,
     minBookingDuration: item.minBookingDuration,
+    visibilityLabel: item.visibilityLabel,
+    designGuidelines: item.designGuidelines
+      ? {
+          resolution: item.designGuidelines.resolution,
+          aspectRatio: item.designGuidelines.aspectRatio,
+          maxFileSizeMb: item.designGuidelines.maxFileSizeMb,
+          allowedFileTypes: item.designGuidelines.allowedFileTypes,
+          notes: item.designGuidelines.notes,
+        }
+      : null,
     billboardType: {
       id: item.billboardType.id,
       name: item.billboardType.name,

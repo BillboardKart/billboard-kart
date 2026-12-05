@@ -21,6 +21,14 @@ export interface Billboard {
   lat: number;
   lng: number;
   tags: string[];
+  visibilityLabel?: string | null;
+  designGuidelines?: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
 }
 
 const img = (seed: string, w = 800, h = 600) =>

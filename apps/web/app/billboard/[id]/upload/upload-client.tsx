@@ -124,6 +124,7 @@ export default function UploadClient() {
                       src={b.image}
                       alt={b.name}
                       fill
+                      unoptimized
                       sizes="64px"
                       className="object-cover"
                     />
@@ -313,7 +314,7 @@ export default function UploadClient() {
                     </div>
                   </div>
                   <div className="shrink-0 text-sm font-semibold">
-                    ${b.weeklyPrice.toLocaleString()}
+                    ₹{b.weeklyPrice.toLocaleString("en-IN")}
                   </div>
                 </div>
               ))}
@@ -339,21 +340,21 @@ export default function UploadClient() {
             <dl className="mt-4 space-y-2 text-sm">
               <SummaryRow
                 label="Subtotal"
-                value={`$${subtotal.toLocaleString()}.00`}
+                value={`₹${subtotal.toLocaleString("en-IN")}.00`}
               />
               <SummaryRow
                 label="Tax (8.5%)"
-                value={`$${tax.toLocaleString()}.00`}
+                value={`₹${tax.toLocaleString("en-IN")}.00`}
               />
               <SummaryRow
                 label="Service fee"
-                value={`$${SERVICE_FEE.toLocaleString()}.00`}
+                value={`₹${SERVICE_FEE.toLocaleString("en-IN")}.00`}
               />
               <div className="my-2 h-px bg-border" />
               <div className="flex items-center justify-between">
                 <span className="text-base font-bold">Total</span>
                 <span className="text-lg font-bold text-red-600">
-                  ${total.toLocaleString()}.00
+                  ₹{total.toLocaleString("en-IN")}.00
                 </span>
               </div>
             </dl>

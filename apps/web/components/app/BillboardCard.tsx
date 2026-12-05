@@ -79,7 +79,7 @@ export function BillboardCard({
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           <div className="text-[15px] font-bold text-red-600">
-            ${billboard.monthlyPrice.toLocaleString()}
+            ₹{billboard.monthlyPrice.toLocaleString("en-IN")}
             <span className="text-xs font-medium text-muted-foreground">
               /month
             </span>

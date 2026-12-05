@@ -3,14 +3,9 @@
 import { BillboardCard } from "@/components/app/BillboardCard";
 import { MapView } from "@/components/app/MapView";
 import { TopNav } from "@/components/app/TopNav";
-import { getRoleHomePath } from "@/lib/auth/role-redirect";
 import {
-  fetchAdvertiserBillboardsPage,
-  AdvertiserApiError,
-} from "@/lib/advertiser-api";
-import type {
-  BillboardsPageResult,
-  PaginationMeta,
+  fetchBillboardsPage,
+  type BillboardsPageResult,
 } from "@/lib/billboard-api";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/stores/user-store";
@@ -44,24 +39,16 @@ export default function BrowsePage() {
   const [activeId, setActiveId] = useState<string>("");
   const [view, setView] = useState<"list" | "map">("map");
 
-  const isAdvertiser =
-    user?.authenticated === true &&
-    user.isOnboarded === true &&
-    user.primaryRole === "advertiser";
+  const canBrowse =
+    user?.authenticated === true && user.isOnboarded === true;
 
-  // Role gate: advertisers only. Unauthenticated users go to login,
-  // other roles go to their own home. The API enforces this again
-  // server-side — this is only a UX redirect.
+  // Auth gate: any onboarded user may browse inventory. Unauthenticated
+  // users go to login. The public API enforces visibility server-side.
   useEffect(() => {
     if (isUserLoading) return;
 
     if (!user?.authenticated || !user.isOnboarded) {
       router.replace("/login");
-      return;
-    }
-
-    if (user.primaryRole !== "advertiser") {
-      router.replace(getRoleHomePath(user.primaryRole));
     }
   }, [isUserLoading, user, router]);
 
@@ -70,16 +57,12 @@ export default function BrowsePage() {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await fetchAdvertiserBillboardsPage(targetPage);
+        const data = await fetchBillboardsPage(targetPage);
         setResult(data);
         setActiveId(data.billboards[0]?.id ?? "");
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         setResult(null);
-        if (err instanceof AdvertiserApiError && err.status === 401) {
-          router.replace("/login");
-          return;
-        }
         setError(
           err instanceof Error
             ? err.message
@@ -89,14 +72,14 @@ export default function BrowsePage() {
         setIsLoading(false);
       }
     },
-    [router],
+    [],
   );
 
   useEffect(() => {
-    if (isAdvertiser) {
+    if (canBrowse) {
       loadPage(page);
     }
-  }, [isAdvertiser, loadPage, page]);
+  }, [canBrowse, loadPage, page]);
 
   const billboards = useMemo(() => result?.billboards ?? [], [result]);
 
@@ -120,7 +103,7 @@ export default function BrowsePage() {
   const headingCity = billboards[0]?.city;
 
   // While the session/role is resolving, show a neutral loading state.
-  if (isUserLoading || (!isAdvertiser && user?.authenticated)) {
+  if (isUserLoading || (!canBrowse && user?.authenticated)) {
     return (
       <div className="min-h-screen bg-background">
         <TopNav />
@@ -212,7 +195,7 @@ export default function BrowsePage() {
             </button>
           ))}
           <div className="mx-2 hidden h-6 w-px bg-gray-300 sm:block" />
-          {["$ Price", "⤢ Size", "✓ Available"].map((label) => (
+          {["₹ Price", "⤢ Size", "✓ Available"].map((label) => (
             <button
               key={label}
               type="button"
@@ -410,7 +393,7 @@ export default function BrowsePage() {
                     <div className="col-span-2 flex flex-row items-center justify-between gap-2 border-t border-border/60 pt-2 sm:gap-4 sm:pt-3 md:col-span-1 md:flex-col md:items-end md:justify-center md:border-none md:pt-0">
                       <div className="text-left md:text-right">
                         <span className="text-base font-black text-red-600 sm:text-lg md:text-xl">
-                          ${active.monthlyPrice.toLocaleString()}
+                          ₹{active.monthlyPrice.toLocaleString("en-IN")}
                         </span>
                         <span className="ml-1 text-[10px] text-muted-foreground sm:text-xs md:inline-block md:ml-1">
                           /month

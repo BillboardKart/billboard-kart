@@ -26,6 +26,14 @@ export interface BillboardApiListResponse {
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
   billboardType: {
     id: string;
     name: string;
@@ -111,7 +119,13 @@ export function apiBillboardToBillboard(
     type: item.billboardType?.name ?? "",
     monthlyPrice,
     weeklyPrice,
-    visibility: tags[0] ?? item.billboardType?.category?.name ?? "",
+    visibility:
+      item.visibilityLabel?.trim() ||
+      tags[0] ||
+      item.billboardType?.category?.name ||
+      "",
+    visibilityLabel: item.visibilityLabel ?? null,
+    designGuidelines: item.designGuidelines ?? null,
     rating: Number(item.ratingAvg ?? 0),
     reviews: item.ratingCount ?? 0,
     dailyReach: item.dailyReach ?? 0,

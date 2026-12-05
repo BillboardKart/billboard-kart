@@ -52,6 +52,21 @@ export default function BillboardClient({
   const daysSelected = Math.max(1, endDay - startDay);
   const total = Math.round((billboard.weeklyPrice / 7) * daysSelected);
 
+  const dg = billboard.designGuidelines;
+  const guidelines = [
+    { t: "Resolution", d: dg?.resolution ?? "Minimum 300 DPI at full size" },
+    {
+      t: "Aspect Ratio",
+      d: dg?.aspectRatio ?? "Match billboard ratio (e.g. 7:24 for 14×48 ft)",
+    },
+    {
+      t: "File Size",
+      d: dg
+        ? `Max ${dg.maxFileSizeMb}MB per file — RGB color mode`
+        : "Max 50MB per file — RGB color mode",
+    },
+  ];
+
   const iso = (day: number) => new Date(Date.UTC(2025, 2, day)).toISOString();
 
   const addToSelection = () => {
@@ -180,7 +195,7 @@ export default function BillboardClient({
               <div className="rounded-2xl border border-border bg-card p-5">
                 <div className="text-sm text-muted-foreground">Weekly</div>
                 <div className="mt-2 text-3xl font-bold">
-                  ${billboard.weeklyPrice.toLocaleString()}
+                  ₹{billboard.weeklyPrice.toLocaleString("en-IN")}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">/ week</div>
               </div>
@@ -190,7 +205,7 @@ export default function BillboardClient({
                 </span>
                 <div className="text-sm text-muted-foreground">Monthly</div>
                 <div className="mt-2 text-3xl font-bold">
-                  ${billboard.monthlyPrice.toLocaleString()}
+                  ₹{billboard.monthlyPrice.toLocaleString("en-IN")}
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   / month
@@ -213,14 +228,7 @@ export default function BillboardClient({
               </div>
             </div>
             <ul className="mt-5 space-y-3">
-              {[
-                { t: "Resolution", d: "Minimum 300 DPI at full size" },
-                {
-                  t: "Aspect Ratio",
-                  d: "Match billboard ratio (e.g. 7:24 for 14×48 ft)",
-                },
-                { t: "File Size", d: "Max 50MB per file — RGB color mode" },
-              ].map((g) => (
+              {guidelines.map((g) => (
                 <li key={g.t} className="flex items-start gap-3">
                   <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                     ✓
@@ -267,7 +275,7 @@ export default function BillboardClient({
               </div>
               <div className="text-right">
                 <div className="text-lg font-bold text-red-600">
-                  ${total.toLocaleString()}
+                  ₹{total.toLocaleString("en-IN")}
                 </div>
                 <div className="text-xs text-muted-foreground">total</div>
               </div>
