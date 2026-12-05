@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils";
 import {
   Bell,
   LogOut,
-  MapPin,
   Search,
   SlidersHorizontal,
   User,
@@ -51,9 +50,13 @@ export function TopNav() {
     <header className="sticky top-0 z-40 mt-2 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-350 items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 lg:px-10">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-red-600 text-primary-foreground shadow-sm">
-            <MapPin className="h-5 w-5" strokeWidth={2.4} />
-          </span>
+          <Image
+            src="/logo.svg"
+            alt="BillboardKart Logo"
+            width={36}
+            height={36}
+            className="h-9 w-9"
+          />
           <span className="text-[17px] font-semibold tracking-tight">
             BillboardKart
           </span>

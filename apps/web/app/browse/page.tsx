@@ -42,13 +42,18 @@ export default function BrowsePage() {
   const canBrowse =
     user?.authenticated === true && user.isOnboarded === true;
 
-  // Auth gate: any onboarded user may browse inventory. Unauthenticated
-  // users go to login. The public API enforces visibility server-side.
+  // Auth gate: only advertisers may browse inventory. Owners are redirected
+  // to their inventory. Unauthenticated users go to login.
   useEffect(() => {
     if (isUserLoading) return;
 
     if (!user?.authenticated || !user.isOnboarded) {
       router.replace("/login");
+      return;
+    }
+
+    if (user.primaryRole === "owner") {
+      router.replace("/owner/my-inventory");
     }
   }, [isUserLoading, user, router]);
 
@@ -264,8 +269,11 @@ export default function BrowsePage() {
                   active={b.id === activeId}
                   onClick={() => {
                     setActiveId(b.id);
-                    if (window.innerWidth < 1024)
+                    if (window.innerWidth < 1024) {
                       router.push(`/billboard/${b.id}`);
+                    } else {
+                      setView("map");
+                    }
                   }}
                 />
               ))}

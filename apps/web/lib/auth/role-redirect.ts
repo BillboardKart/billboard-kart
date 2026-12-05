@@ -2,7 +2,7 @@ import type { UserRole } from "@/lib/types";
 
 export const ROLE_HOME_PATH: Record<UserRole, string> = {
   advertiser: "/browse",
-  owner: "/account",
+  owner: "/owner/my-inventory",
 };
 
 /**

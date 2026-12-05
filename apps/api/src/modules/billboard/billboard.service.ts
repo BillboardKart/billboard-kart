@@ -57,6 +57,78 @@ function parseBool(value: string | undefined, fallback: boolean): boolean {
   return value.toLowerCase() === "true";
 }
 
+function toValidCoord(
+  lat: number,
+  lng: number,
+): { lat: number; lng: number } | null {
+  return Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+    ? { lat, lng }
+    : null;
+}
+
+/**
+ * Extracts coordinates from a Google Maps URL. Supports the common formats:
+ *  - place URLs with data params: ...!3d<lat>!4d<lng>...
+ *  - viewport center: .../@<lat>,<lng>,<zoom>...
+ *  - coordinate query params: ?q=<lat>,<lng> / ?ll=<lat>,<lng> / ?query=<lat>,<lng>
+ * Short links (goo.gl/maps, maps.app.goo.gl) cannot be resolved without a
+ * redirect, so they return null and the city-centroid fallback applies.
+ */
+function parseMapsLinkCoords(
+  mapsLink: string | undefined,
+): { lat: number; lng: number } | null {
+  const raw = mapsLink?.trim();
+  if (!raw) return null;
+
+  let url: URL | null = null;
+  try {
+    url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+  } catch {
+    url = null;
+  }
+
+  // !3d<lat>!4d<lng> — exact place coordinates in Maps data params
+  const dataMatch = raw.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (dataMatch) {
+    const coord = toValidCoord(
+      Number.parseFloat(dataMatch[1] ?? ""),
+      Number.parseFloat(dataMatch[2] ?? ""),
+    );
+    if (coord) return coord;
+  }
+
+  // ?q= / ?ll= / ?query= / ?destination= carrying "lat,lng"
+  if (url) {
+    for (const key of ["q", "ll", "query", "destination"]) {
+      const value = url.searchParams.get(key);
+      if (!value) continue;
+      const coordMatch = value.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+      if (!coordMatch) continue;
+      const coord = toValidCoord(
+        Number.parseFloat(coordMatch[1] ?? ""),
+        Number.parseFloat(coordMatch[2] ?? ""),
+      );
+      if (coord) return coord;
+    }
+  }
+
+  // @<lat>,<lng> — viewport center present in most place URLs
+  const atMatch = raw.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+  if (atMatch) {
+    return toValidCoord(
+      Number.parseFloat(atMatch[1] ?? ""),
+      Number.parseFloat(atMatch[2] ?? ""),
+    );
+  }
+
+  return null;
+}
+
 // Validation
 
 interface ValidationResult {
@@ -345,6 +417,14 @@ export class BillboardService {
     if (!city) {
       throw new ValidationError({ cityId: "Choose Pune or Bombay." });
     }
+    // When the owner did not pin an exact location, prefer the coordinates
+    // embedded in the Google Maps link they provided over the city centroid.
+    const linkCoords = parseMapsLinkCoords(body.mapsLink);
+    if (linkCoords) {
+      if (!Number.isFinite(v.latitude)) v.latitude = linkCoords.lat;
+      if (!Number.isFinite(v.longitude)) v.longitude = linkCoords.lng;
+    }
+
     if (!Number.isFinite(v.latitude)) {
       if (city.latitude === null) {
         throw new ValidationError({

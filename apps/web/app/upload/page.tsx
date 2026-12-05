@@ -368,14 +368,8 @@ export default function AddBillboardPage() {
                       onSelect={(city) => {
                         update("city", city.label);
                         update("cityId", city.id);
-                        update(
-                          "latitude",
-                          city.latitude === null ? "" : String(city.latitude),
-                        );
-                        update(
-                          "longitude",
-                          city.longitude === null ? "" : String(city.longitude),
-                        );
+                        update("latitude", "");
+                        update("longitude", "");
                         clearError("city");
                       }}
                       isLoading={!cities.length && !lookupError}
@@ -385,6 +379,8 @@ export default function AddBillboardPage() {
                       form={form}
                       updateField={update}
                       errors={errors}
+                      mapCenterLat={selectedCity?.latitude ?? null}
+                      mapCenterLng={selectedCity?.longitude ?? null}
                     />
                   </div>
                   <DimensionsSection

@@ -12,7 +12,7 @@ type NavigationItem = {
 };
 
 export const navigationItems: NavigationItem[] = [
-  { to: "/browse", label: "Browse", icon: MapPin },
+  { to: "/browse", label: "Browse", icon: MapPin, advertiserOnly: true },
   {
     to: "/rentals",
     label: "My Rentals",
