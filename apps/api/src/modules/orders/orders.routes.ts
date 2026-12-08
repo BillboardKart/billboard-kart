@@ -1,0 +1,136 @@
+// api/src/modules/orders/orders.routes.ts
+import { Elysia, t } from "elysia";
+import { authPlugin, authorizeBusinessOperation } from "@/src/plugins/auth.plugin";
+import { OrderService } from "./orders.service";
+import {
+  CreateOrderSchema,
+  ProcessPaymentSchema,
+} from "./orders.types";
+
+export const ordersRoutes = new Elysia({ prefix: "/orders" })
+  .use(authPlugin)
+  .post(
+    "/",
+    async ({ authUser, token, body, set }) => {
+      const authorization = await authorizeBusinessOperation(
+        authUser,
+        token,
+        "advertiser",
+      );
+      if (!authorization.allowed) {
+        set.status = authorization.status;
+        return { success: false, error: authorization.error };
+      }
+
+      try {
+        if (!authUser?.id) {
+          set.status = 401;
+          return { success: false, error: "Authentication required" };
+        }
+        const order = await OrderService.createOrder(
+          authUser.id,
+          body as any,
+        );
+        return {
+          success: true,
+          data: order,
+        };
+      } catch (error) {
+        console.error("[Orders] Create order error:", error);
+
+        // Postgres exclusion constraint: overlapping booking for same billboard
+        const isOverlapError =
+          error instanceof Error &&
+          error.message.includes("booking_no_overlap");
+
+        if (isOverlapError) {
+          set.status = 409;
+          return {
+            success: false,
+            error:
+              "This billboard is already booked for the selected dates.",
+          };
+        }
+
+        set.status = 500;
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Failed to create order",
+        };
+      }
+    },
+    {
+      body: CreateOrderSchema,
+    },
+  )
+  .post(
+    "/:orderId/payment",
+    async ({ authUser, token, params, body, set }) => {
+      const authorization = await authorizeBusinessOperation(
+        authUser,
+        token,
+        "advertiser",
+      );
+      if (!authorization.allowed) {
+        set.status = authorization.status;
+        return { success: false, error: authorization.error };
+      }
+
+      try {
+        const result = await OrderService.processPayment({
+          orderId: params.orderId,
+          paymentMethodId: body.paymentMethodId,
+        } as any);
+        return {
+          success: true,
+          data: result,
+        };
+      } catch (error) {
+        console.error("[Orders] Payment error:", error);
+        set.status = 400;
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Payment processing failed",
+        };
+      }
+    },
+    {
+      params: t.Object({
+        orderId: t.String({ format: "uuid" }),
+      }),
+      body: ProcessPaymentSchema,
+    },
+  )
+  .get(
+    "/my-rentals",
+    async ({ authUser, token, set }) => {
+      const authorization = await authorizeBusinessOperation(
+        authUser,
+        token,
+        "advertiser",
+      );
+      if (!authorization.allowed) {
+        set.status = authorization.status;
+        return { success: false, error: authorization.error };
+      }
+
+      try {
+        if (!authUser?.id) {
+          set.status = 401;
+          return { success: false, error: "Authentication required" };
+        }
+        const orders = await OrderService.getAdvertiserOrders(authUser.id);
+        return {
+          success: true,
+          data: orders,
+        };
+      } catch (error) {
+        console.error("[Orders] Fetch rentals error:", error);
+        set.status = 500;
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : "Failed to fetch rentals",
+        };
+      }
+    },
+  );

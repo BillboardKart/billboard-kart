@@ -42,6 +42,7 @@ async function getAccessToken(): Promise<string> {
 
 async function advertiserFetch(
   path: string,
+  options?: RequestInit,
   signal?: AbortSignal,
 ): Promise<Response> {
   const token = await getAccessToken();
@@ -57,7 +58,11 @@ async function advertiserFetch(
 
   try {
     return await fetch(`${API_BASE_URL}${path}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...options?.headers,
+      },
       signal: combinedSignal,
     });
   } finally {
@@ -75,6 +80,7 @@ export async function fetchAdvertiserBillboardsPage(
 ): Promise<BillboardsPageResult> {
   const response = await advertiserFetch(
     `/api/v1/advertiser/billboards?page=${page}&limit=${PAGE_SIZE}`,
+    undefined,
     signal,
   );
 
@@ -119,6 +125,7 @@ export async function fetchAdvertiserBillboard(
 ): Promise<Billboard | undefined> {
   const response = await advertiserFetch(
     `/api/v1/advertiser/billboards/${encodeURIComponent(idOrSlug)}`,
+    undefined,
     signal,
   );
 
@@ -141,4 +148,103 @@ export async function fetchAdvertiserBillboard(
     );
   }
   return apiBillboardToBillboard(payload.data);
+}
+
+/**
+ * Create a new order with booking items
+ */
+export async function createOrder(input: {
+  items: Array<{
+    billboardId: string;
+    startDate: string;
+    endDate: string;
+    rateType: "daily" | "weekly" | "monthly" | "custom_range";
+    unitPrice: number;
+  }>;
+  currencyCode: string;
+}) {
+  const response = await advertiserFetch("/api/v1/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+  if (!response.ok) {
+    let errorMessage = `Create order API responded with ${response.status}`;
+    try {
+      const payload = await response.json();
+      if (payload?.error) errorMessage = payload.error;
+    } catch {
+      // Ignore malformed error bodies
+    }
+    throw new AdvertiserApiError(errorMessage, response.status);
+  }
+
+  const payload = await response.json();
+  if (!payload.success) {
+    throw new AdvertiserApiError(
+      payload.error || "Failed to create order",
+      response.status,
+    );
+  }
+
+  return payload.data;
+}
+
+/**
+ * Process payment for an order
+ */
+export async function processPayment(input: {
+  orderId: string;
+  paymentMethodId?: string;
+}) {
+  const response = await advertiserFetch(
+    `/api/v1/orders/${input.orderId}/payment`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentMethodId: input.paymentMethodId }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new AdvertiserApiError(
+      `Payment API responded with ${response.status}`,
+      response.status,
+    );
+  }
+
+  const payload = await response.json();
+  if (!payload.success) {
+    throw new AdvertiserApiError(
+      payload.error || "Payment processing failed",
+      response.status,
+    );
+  }
+
+  return payload.data;
+}
+
+/**
+ * Fetch advertiser's rentals (confirmed orders)
+ */
+export async function fetchMyRentals() {
+  const response = await advertiserFetch("/api/v1/orders/my-rentals");
+
+  if (!response.ok) {
+    throw new AdvertiserApiError(
+      `My rentals API responded with ${response.status}`,
+      response.status,
+    );
+  }
+
+  const payload = await response.json();
+  if (!payload.success) {
+    throw new AdvertiserApiError(
+      payload.error || "Failed to fetch rentals",
+      response.status,
+    );
+  }
+
+  return payload.data;
 }
