@@ -13,6 +13,23 @@ export class OrderService {
   ) {
     const { items, currencyCode } = input;
 
+    // Validate date ranges and reject past / inverted ranges before touching inventory.
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (const item of items) {
+      const start = new Date(item.startDate);
+      const end = new Date(item.endDate);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        throw new Error("Invalid start or end date");
+      }
+      if (end < start) {
+        throw new Error("End date must be on or after the start date");
+      }
+      if (start < today) {
+        throw new Error("Start date cannot be in the past");
+      }
+    }
+
     // Calculate totals
     let subtotal = 0;
     const bookingItemsData = items.map((item) => {

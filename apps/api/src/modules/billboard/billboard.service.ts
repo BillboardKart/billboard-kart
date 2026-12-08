@@ -4,6 +4,7 @@ import {
   Prisma,
   BillboardLifecycleStatus,
   BillboardQuickStatus,
+  BookingStatus,
   DocumentStatus,
   MediaFileType,
 } from "@repo/database";
@@ -272,6 +273,24 @@ const billboardListSelect = {
     where: { effectiveTo: null },
     select: { pricePerMonth: true, currencyCode: true },
   },
+  bookingItems: {
+    where: {
+      status: {
+        in: [
+          BookingStatus.pending_payment,
+          BookingStatus.pending_owner_approval,
+          BookingStatus.confirmed,
+          BookingStatus.live,
+        ],
+      },
+    },
+    select: {
+      startDate: true,
+      endDate: true,
+      status: true,
+    },
+    orderBy: { startDate: "asc" },
+  },
   billboardTags: {
     select: { tag: { select: { slug: true, label: true } } },
   },
@@ -343,6 +362,11 @@ function mapBillboardListItem(item: BillboardRow): BillboardListItem {
       currencyCode: p.currencyCode,
     })),
     tags: item.billboardTags.map((entry) => entry.tag),
+    bookings: item.bookingItems.map((b) => ({
+      startDate: b.startDate.toISOString(),
+      endDate: b.endDate.toISOString(),
+      status: b.status,
+    })),
     createdAt: item.createdAt.toISOString(),
   };
 }

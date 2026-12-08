@@ -13,11 +13,12 @@ import {
   Star,
   Users,
   CalendarDaysIcon,
+  ChevronLeft,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { TopNav } from "@/components/app/TopNav";
 import { Button } from "@/components/ui/button";
@@ -27,15 +28,26 @@ import { cn } from "@/lib/utils";
 
 interface DateBoxProps {
   label: string;
-  day: number | string;
-  year?: string;
+  day: string;
 }
 
-interface MiniCalendarProps {
-  startDay: number;
-  endDay: number;
-  setStartDay: (day: number) => void;
-  setEndDay: (day: number) => void;
+interface AvailabilityCalendarProps {
+  viewMonth: Date;
+  setViewMonth: (month: Date) => void;
+  startDate: Date | null;
+  endDate: Date | null;
+  onDaySelect: (day: Date) => void;
+  bookings: Array<{ startDate: string; endDate: string; status: string }>;
+}
+
+function startOfDay(date: Date): Date {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export default function BillboardClient({
@@ -46,11 +58,16 @@ export default function BillboardClient({
   const router = useRouter();
   const selection = useSelection();
 
-  const [startDay, setStartDay] = useState<number>(12);
-  const [endDay, setEndDay] = useState<number>(26);
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [viewMonth, setViewMonth] = useState(new Date());
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
-  const daysSelected = Math.max(1, endDay - startDay);
-  const total = Math.round((billboard.weeklyPrice / 7) * daysSelected);
+  const daysSelected =
+    startDate && endDate
+      ? Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / 86400000))
+      : 0;
+  const total = startDate && endDate ? Math.round((billboard.weeklyPrice / 7) * daysSelected) : 0;
 
   const dg = billboard.designGuidelines;
   const guidelines = [
@@ -67,19 +84,84 @@ export default function BillboardClient({
     },
   ];
 
-  const iso = (day: number) => new Date(Date.UTC(2025, 2, day)).toISOString();
+  const today = startOfDay(new Date());
+
+  const toISO = (date: Date) => startOfDay(date).toISOString();
+
+  const isBooked = (date: Date) => {
+    const d = startOfDay(date);
+    return billboard.bookings?.some((b) => {
+      const s = startOfDay(new Date(b.startDate));
+      const e = startOfDay(new Date(b.endDate));
+      return d >= s && d <= e;
+    });
+  };
+
+  const rangeOverlapsBooking = (start: Date, end: Date) => {
+    return billboard.bookings?.some((b) => {
+      const s = startOfDay(new Date(b.startDate));
+      const e = startOfDay(new Date(b.endDate));
+      return start <= e && end >= s;
+    });
+  };
+
+  const validateRange = (start: Date, end: Date): string | null => {
+    if (start < today || end < today) {
+      return "You cannot select past dates.";
+    }
+    if (rangeOverlapsBooking(start, end)) {
+      return "These dates overlap an existing booking. Please choose different dates.";
+    }
+    return null;
+  };
 
   const addToSelection = () => {
+    if (!startDate || !endDate) {
+      setRangeError("Please choose a start and end date before adding to selection.");
+      return;
+    }
+    const error = validateRange(startDate, endDate);
+    if (error) {
+      setRangeError(error);
+      return;
+    }
+    setRangeError(null);
     selection.add({
       id: billboard.id,
-      startDate: iso(startDay),
-      endDate: iso(endDay),
+      startDate: toISO(startDate),
+      endDate: toISO(endDate),
     });
   };
 
   const bookNow = () => {
     addToSelection();
     router.push(`${billboard.id}/upload`); // Replaced useNavigate
+  };
+
+  const handleDaySelect = (day: Date) => {
+    const d = startOfDay(day);
+    if (d < today) return; // past dates are not selectable
+    if (isBooked(d)) return; // booked dates are not selectable
+
+    if (!startDate || (endDate && d < startOfDay(startDate))) {
+      // Pick a new start date (or restart selection when a day before start is clicked)
+      setStartDate(d);
+      setEndDate(null);
+      setRangeError(null);
+      return;
+    }
+
+    const start = startOfDay(startDate!);
+    const candidateEnd = d;
+    if (candidateEnd < start) return;
+
+    const error = validateRange(start, candidateEnd);
+    if (error) {
+      setRangeError(error);
+      return;
+    }
+    setRangeError(null);
+    setEndDate(candidateEnd);
   };
 
   return (
@@ -251,27 +333,40 @@ export default function BillboardClient({
               Choose your campaign dates
             </p>
 
+            {rangeError && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                {rangeError}
+              </div>
+            )}
             <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-surface p-2.5">
-              <DateBox label="Start Date" day={startDay} />
+              <DateBox label="Start Date" day={startDate ? formatDate(startDate) : "—"} />
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              <DateBox label="End Date" day={endDay} />
+              <DateBox label="End Date" day={endDate ? formatDate(endDate) : "—"} />
             </div>
 
-            <MiniCalendar
-              startDay={startDay}
-              endDay={endDay}
-              setStartDay={setStartDay}
-              setEndDay={setEndDay}
+            <AvailabilityCalendar
+              viewMonth={viewMonth}
+              setViewMonth={setViewMonth}
+              startDate={startDate}
+              endDate={endDate}
+              onDaySelect={handleDaySelect}
+              bookings={billboard.bookings ?? []}
             />
 
             <div className="mt-4 flex items-end justify-between gap-3">
               <div>
-                <div className="text-sm font-semibold">
-                  {daysSelected} days selected
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Mar {startDay} — Mar {endDay}
-                </div>
+                {startDate && endDate ? (
+                  <>
+                    <div className="text-sm font-semibold">{daysSelected} days selected</div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDate(startDate)} — {formatDate(endDate)}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-sm font-semibold text-muted-foreground">
+                    Select your campaign dates
+                  </div>
+                )}
               </div>
               <div className="text-right">
                 <div className="text-lg font-bold text-red-600">
@@ -335,7 +430,7 @@ function Spec({
   );
 }
 
-function DateBox({ label, day, year = "25" }: DateBoxProps) {
+function DateBox({ label, day }: DateBoxProps) {
   return (
     <div className="min-w-0 rounded-xl bg-background p-2 sm:p-2.5">
       <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/80">
@@ -345,91 +440,161 @@ function DateBox({ label, day, year = "25" }: DateBoxProps) {
       <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
         <CalendarDaysIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
         <span className="truncate text-xs font-semibold tracking-tight text-foreground">
-          Mar {day}, {"'"}
-          {year}
+          {day}
         </span>
       </div>
     </div>
   );
 }
 
-function MiniCalendar({
-  startDay,
-  endDay,
-  setStartDay,
-  setEndDay,
-}: MiniCalendarProps) {
-  // Generates days from 3 to 30 matching your original 28-day setup
-  const days = useMemo(() => Array.from({ length: 28 }, (_, i) => i + 3), []);
+function AvailabilityCalendar({
+  viewMonth,
+  setViewMonth,
+  startDate,
+  endDate,
+  onDaySelect,
+  bookings,
+}: AvailabilityCalendarProps) {
+  const year = viewMonth.getFullYear();
+  const month = viewMonth.getMonth();
+  const today = startOfDay(new Date());
 
-  // Internal selection handler that overrides rigid sequence bugs
-  const handleDayClick = (day: number) => {
-    // 1. If no start day is set, or user clicks a day BEFORE the current start day, reset start day
-    if (!startDay || day < startDay) {
-      setStartDay(day);
-      if (endDay && day >= endDay) {
-        setEndDay(0); // Safely reset invalid end day states
-      }
-      return;
-    }
+  const firstOfMonth = new Date(year, month, 1);
 
-    // 2. If clicking the current start day again, treat it as a reset anchor
-    if (day === startDay) {
-      setStartDay(day);
-      return;
-    }
+  // Monday-first grid of 42 date objects (6 weeks x 7 days), padded with
+  // adjacent months so the calendar grid is always rectangular.
+  const grid: Date[] = [];
+  const start = new Date(firstOfMonth);
+  const offset = (firstOfMonth.getDay() + 6) % 7; // days to roll back to Monday
+  start.setDate(start.getDate() - offset);
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    grid.push(startOfDay(d));
+  }
 
-    // 3. If clicking a day after the start day, finalize or modify the end day range
-    if (day > startDay) {
-      setEndDay(day);
-    }
+  const isCurrentMonth = (d: Date) =>
+    d.getFullYear() === year && d.getMonth() === month;
+
+  const isBooked = (d: Date) =>
+    bookings.some((b) => {
+      const s = startOfDay(new Date(b.startDate));
+      const e = startOfDay(new Date(b.endDate));
+      return d >= s && d <= e;
+    });
+
+  const isSelectedRange = (d: Date) => {
+    if (!startDate || !endDate) return false;
+    const s = startOfDay(startDate);
+    const e = startOfDay(endDate);
+    return d >= s && d <= e;
   };
+
+  const isAnchor = (d: Date) => {
+    if (startDate && d.getTime() === startOfDay(startDate).getTime()) return true;
+    if (endDate && d.getTime() === startOfDay(endDate).getTime()) return true;
+    return false;
+  };
+
+  const isCurrentMonthView =
+    viewMonth.getFullYear() === today.getFullYear() &&
+    viewMonth.getMonth() === today.getMonth();
 
   return (
     <div className="mt-5 rounded-2xl border border-border p-3 bg-card">
-      {/* Weekday Labels Header */}
-      <div className="grid grid-cols-7 text-center text-[11px] font-medium text-muted-foreground">
-        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <div key={i} className="py-1">
+      <div className="flex items-center justify-between mb-2">
+        <button
+          type="button"
+          disabled={isCurrentMonthView}
+          onClick={() => {
+            const prev = new Date(viewMonth);
+            prev.setMonth(prev.getMonth() - 1);
+            setViewMonth(startOfDay(prev));
+          }}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none hover:bg-secondary/50"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <h3 className="text-sm font-semibold text-foreground">
+          {viewMonth.toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+          })}
+        </h3>
+        <button
+          type="button"
+          onClick={() => {
+            const next = new Date(viewMonth);
+            next.setMonth(next.getMonth() + 1);
+            setViewMonth(startOfDay(next));
+          }}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-sm font-medium transition hover:bg-secondary/50"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 text-center text-[10px] font-medium text-muted-foreground mb-1">
+        {["M", "T", "W", "T", "F", "S", "S"].map((d) => (
+          <div key={d} className="py-1.5">
             {d}
           </div>
         ))}
       </div>
 
-      {/* Days Grid */}
-      <div className="mt-1 grid grid-cols-7 gap-1">
-        {days.map((d) => {
-          const isStart = d === startDay;
-          const isEnd = d === endDay;
-          const inRange =
-            startDay > 0 && endDay > 0 && d > startDay && d < endDay;
+      <div className="grid grid-cols-7 gap-0.5">
+        {grid.map((d) => {
+          const past = d < today;
+          const booked = isBooked(d);
+          const disabled = past || booked;
+          const inMonth = isCurrentMonth(d);
+          const inRange = isSelectedRange(d);
+          const anchor = isAnchor(d);
 
           return (
             <Button
-              key={d}
+              key={d.getTime()}
               type="button"
-              variant="ghost" // Prevents default shadcn primary background styling from stepping on your classes
-              onClick={() => handleDayClick(d)}
+              variant="ghost"
+              onClick={() => !disabled && onDaySelect(d)}
+              disabled={disabled}
               className={cn(
-                "grid h-8 w-full place-items-center rounded-md text-xs font-medium transition-all duration-150 p-0", // Added p-0 to clear default button padding
-                // Active start or end dates anchor styling
-                (isStart || isEnd) &&
-                  "bg-foreground text-background font-semibold shadow-sm hover:bg-foreground hover:text-background",
-                // Mid-range date sequence styling
-                inRange &&
-                  "bg-secondary text-foreground rounded-none first-of-type:rounded-l-md last-of-type:rounded-r-md hover:bg-secondary",
-                // Unselected default interactive states
-                !isStart &&
-                  !isEnd &&
-                  !inRange &&
-                  "text-foreground/80 hover:bg-secondary/70",
+                "grid h-8 w-full place-items-center rounded-md text-xs transition-all duration-150 p-0",
+                // Booked dates: visually distinct, disabled
+                booked &&
+                  "bg-gray-100 text-gray-400 ring-1 ring-gray-200 cursor-not-allowed",
+                // Past dates: muted, disabled
+                past && !booked && "text-gray-400 cursor-not-allowed",
+                // Selected start / end anchors
+                anchor && !booked && !past && "bg-foreground text-background font-semibold shadow-sm",
+                // Mid-range selection
+                inRange && !anchor && !booked && !past
+                  ? "bg-secondary text-foreground rounded-none first-of-type:rounded-l-md last-of-type:rounded-r-md"
+                  : "",
+                // Default interactive states
+                !disabled && !anchor && !inRange
+                  ? inMonth
+                    ? "text-foreground/90 hover:bg-secondary/60"
+                    : "text-gray-400 hover:bg-secondary/40"
+                  : "",
               )}
             >
-              {d}
+              {d.getDate()}
             </Button>
           );
         })}
       </div>
+
+      <p className="mt-2 flex items-center justify-center gap-1 text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-gray-100 ring-1 ring-gray-200" />
+          Booked
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full text-gray-400" />
+          Past
+        </span>
+      </p>
     </div>
   );
 }

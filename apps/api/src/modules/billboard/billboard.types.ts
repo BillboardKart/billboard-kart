@@ -140,6 +140,12 @@ export type BillboardListItem = {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  /** Booking windows that block inventory for this billboard. */
+  bookings: Array<{
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 };
 
 /** Shape of a billboard item in the listing response. */

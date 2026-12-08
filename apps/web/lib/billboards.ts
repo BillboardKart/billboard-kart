@@ -29,7 +29,13 @@ export interface Billboard {
     allowedFileTypes: string[];
     notes: string | null;
   } | null;
-}
+  /** Booking windows that block inventory (live API only). */
+  bookings?: Array<{
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
+};
 
 const img = (seed: string, w = 800, h = 600) =>
   `https://images.unsplash.com/photo-${seed}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;

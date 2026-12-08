@@ -56,6 +56,12 @@ export interface BillboardApiListResponse {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  bookings: Array<{
+    id: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 }
 
 export interface PaginationMeta {
@@ -133,6 +139,12 @@ export function apiBillboardToBillboard(
     lat: item.address?.lat ?? 0,
     lng: item.address?.lng ?? 0,
     tags,
+    bookings: (item.bookings ?? []).map((b) => ({
+      id: b.id,
+      startDate: b.startDate,
+      endDate: b.endDate,
+      status: b.status,
+    })),
   };
 }
 
