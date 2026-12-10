@@ -33,19 +33,19 @@ import {
 import { parseCurrentUserResponse } from "@/lib/auth/current-user";
 import { getRoleHomePath } from "@/lib/auth/role-redirect";
 import { createClient } from "@/lib/supabase/client";
-import type { City, UserRole } from "@/lib/types";
+import type { City, OnboardableRole } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/stores/user-store";
 
 type OnboardingFormProps = {
-  selectedRole: UserRole;
+  selectedRole: OnboardableRole;
   onBackAction: () => void;
 };
 
 const backendEndpoint = process.env.NEXT_PUBLIC_API_URL!;
 
 const ROLE_CONTENT: Record<
-  UserRole,
+  OnboardableRole,
   {
     title: string;
     description: string;

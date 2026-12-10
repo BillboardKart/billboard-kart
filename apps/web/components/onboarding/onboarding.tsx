@@ -9,10 +9,11 @@ import { OnboardingForm } from "@/components/onboarding/onboarding-form";
 import { OnboardingHeader } from "@/components/onboarding/onboarding-header";
 import { RoleSelector } from "@/components/onboarding/role-selector";
 import { onboardingTransition } from "@/lib/motion";
-import type { UserRole } from "@/lib/types";
+import type { OnboardableRole } from "@/lib/types";
 
 export function Onboarding() {
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
+  const [selectedRole, setSelectedRole] =
+    useState<OnboardableRole | null>(null);
   const [step, setStep] = useState<"role" | "form">("role");
 
   const continueAction = () => {

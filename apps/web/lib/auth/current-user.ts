@@ -3,7 +3,7 @@ import type { CurrentUserResponse, UserRole, UserStatus } from "@/lib/types";
 const inFlightRequests = new Map<string, Promise<CurrentUserResponse | null>>();
 
 function isUserRole(value: unknown): value is UserRole {
-  return value === "advertiser" || value === "owner";
+  return value === "advertiser" || value === "owner" || value === "admin";
 }
 
 function isUserStatus(value: unknown): value is UserStatus {

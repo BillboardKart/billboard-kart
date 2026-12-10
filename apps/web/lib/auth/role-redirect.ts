@@ -3,6 +3,7 @@ import type { UserRole } from "@/lib/types";
 export const ROLE_HOME_PATH: Record<UserRole, string> = {
   advertiser: "/browse",
   owner: "/owner/my-inventory",
+  admin: "/admin",
 };
 
 /**
@@ -17,6 +18,7 @@ export function getRoleHomePath(role: string | null | undefined): string {
 
   if (normalized === "owner") return ROLE_HOME_PATH.owner;
   if (normalized === "advertiser") return ROLE_HOME_PATH.advertiser;
+  if (normalized === "admin") return ROLE_HOME_PATH.admin;
 
   return "/onboarding";
 }
