@@ -175,6 +175,13 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
           error: "At least 3 photos are required",
         };
       }
+      if (photos.length > 10) {
+        set.status = 400;
+        return {
+          success: false,
+          error: "At most 10 photos are allowed",
+        };
+      }
 
       // Create billboard
       try {
