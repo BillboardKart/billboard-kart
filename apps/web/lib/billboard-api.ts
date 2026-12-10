@@ -105,8 +105,20 @@ function cleanSize(sizeDisplay: string | null): string {
 export function apiBillboardToBillboard(
   item: BillboardApiListResponse,
 ): Billboard {
-  const primaryMedia =
-    item.media.find((m) => m.isPrimary) ?? item.media[0] ?? null;
+  const sortedMedia = [...(item.media ?? [])]
+    .filter((m) => m.fileUrl?.trim())
+    .sort(
+      (a, b) =>
+        Number(b.isPrimary ?? false) - Number(a.isPrimary ?? false) ||
+        (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+    );
+  const images = sortedMedia.map((m) => ({
+    id: m.id,
+    url: m.fileUrl,
+    isPrimary: m.isPrimary,
+    sortOrder: m.sortOrder,
+  }));
+  const primaryMedia = images[0] ?? null;
   const monthlyPrice = Number(item.pricing[0]?.pricePerMonth ?? 0) || 0;
   const weeklyPrice = Math.round((monthlyPrice * 12) / 52);
   const address = item.address?.landmark?.trim();
@@ -135,7 +147,8 @@ export function apiBillboardToBillboard(
     rating: Number(item.ratingAvg ?? 0),
     reviews: item.ratingCount ?? 0,
     dailyReach: item.dailyReach ?? 0,
-    image: primaryMedia?.fileUrl ?? "",
+    image: primaryMedia?.url ?? "",
+    images,
     lat: item.address?.lat ?? 0,
     lng: item.address?.lng ?? 0,
     tags,

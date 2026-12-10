@@ -1,5 +1,12 @@
 export type BillboardStatus = "available" | "booked" | "maintenance";
 
+export interface BillboardImage {
+  id?: string;
+  url: string;
+  isPrimary?: boolean;
+  sortOrder?: number;
+}
+
 export interface Billboard {
   id: string;
   slug?: string;
@@ -18,6 +25,8 @@ export interface Billboard {
   reviews: number;
   dailyReach: number;
   image: string;
+  /** All owner-uploaded photos, primary first. `image` mirrors images[0]. */
+  images?: BillboardImage[];
   lat: number;
   lng: number;
   tags: string[];
