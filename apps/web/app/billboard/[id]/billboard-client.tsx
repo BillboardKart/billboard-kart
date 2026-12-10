@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   ChevronRight,
@@ -21,6 +22,7 @@ import { TopNav } from "@/components/app/TopNav";
 import { BillboardGallery } from "@/components/billboard/BillboardGallery";
 import { Button } from "@/components/ui/button";
 import type { Billboard } from "@/lib/billboards";
+import { hasInAppNavigation } from "@/lib/in-app-navigation";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +62,17 @@ export default function BillboardClient({
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [viewMonth, setViewMonth] = useState(new Date());
   const [rangeError, setRangeError] = useState<string | null>(null);
+  // Captured on first render, before TopNav's mount effect marks this tab —
+  // so a direct/external landing reads false and falls back to /browse,
+  // while Browse -> detail (soft nav) reads true and can safely go back.
+  const [canGoBack] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      // typeof guard: a stale Turbopack bundle missing this export must
+      // fall back to /browse instead of crashing the detail page.
+      typeof hasInAppNavigation === "function" &&
+      hasInAppNavigation(),
+  );
 
   const daysSelected =
     startDate && endDate
@@ -136,6 +149,11 @@ export default function BillboardClient({
     router.push(`${billboard.id}/upload`); // Replaced useNavigate
   };
 
+  const handleBack = () => {
+    if (canGoBack) router.back();
+    else router.push("/browse");
+  };
+
   const handleDaySelect = (day: Date) => {
     const d = startOfDay(day);
     if (d < today) return; // past dates are not selectable
@@ -168,17 +186,33 @@ export default function BillboardClient({
 
       <main className="mx-auto grid w-full max-w-350 gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-10">
         <div className="min-w-0">
-          {/* Breadcrumb */}
-          <nav className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
-            {/* Replaced 'to' with 'href' */}
-            <Link href="/browse" className="hover:text-foreground">
-              Browse
-            </Link>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span>{billboard.category}</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <span className="truncate text-foreground">{billboard.name}</span>
-          </nav>
+          {/* Back + breadcrumb */}
+          <div className="mb-4 flex items-center gap-2 sm:gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+              aria-label="Back to browse"
+              className="-ml-3 shrink-0 text-muted-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Back
+            </Button>
+            <nav
+              aria-label="Breadcrumb"
+              className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
+            >
+              {/* Replaced 'to' with 'href' */}
+              <Link href="/browse" className="hover:text-foreground">
+                Browse
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+              <span>{billboard.category}</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate text-foreground">{billboard.name}</span>
+            </nav>
+          </div>
 
           {/* Photo gallery: stage + filmstrip + lightbox (replaces single hero) */}
           <BillboardGallery

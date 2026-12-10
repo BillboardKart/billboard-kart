@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useUserStore } from "@/stores/user-store";
 import {
   DropdownMenu,
@@ -21,6 +23,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { getNavigationItems } from "@/lib/navigation";
+import { markInAppNavigation } from "@/lib/in-app-navigation";
 
 import { useRouter } from "next/navigation";
 
@@ -34,6 +37,15 @@ export function TopNav() {
   const items = getNavigationItems(
     isLoading ? null : (user?.primaryRole ?? null),
   );
+
+  // Record that this tab has entered the app via its chrome. Pages must
+  // read this before effects run (e.g. detail page's first render) so a
+  // direct landing on that same page doesn't count as in-app navigation.
+  useEffect(() => {
+    // typeof guard: a stale Turbopack bundle missing this export must
+    // degrade to "no marker" instead of crashing every page with TopNav.
+    if (typeof markInAppNavigation === "function") markInAppNavigation();
+  }, []);
 
   const avatar =
     user?.avatarUrl ||
