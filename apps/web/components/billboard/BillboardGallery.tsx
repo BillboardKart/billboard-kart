@@ -25,9 +25,17 @@ interface BillboardGalleryProps {
   fallbackUrl?: string;
   name: string;
   isMaintenance?: boolean;
+  /**
+   * "public" (default) keeps the detail-page styling. "admin" applies the
+   * 291:828 Listing Decision gallery styling (fixed h320 stage, radius 12,
+   * solid-white inset-16 controls, h80 thumbs with orange selected ring,
+   * no counter/fullscreen/maintenance overlays).
+   */
+  variant?: "public" | "admin";
 }
 
 const STAGE_SIZES = "(max-width: 1024px) 100vw, 888px";
+const ADMIN_STAGE_SIZES = "(max-width: 1024px) 100vw, 838px";
 const SWIPE_THRESHOLD_PX = 40;
 
 export function BillboardGallery({
@@ -35,7 +43,9 @@ export function BillboardGallery({
   fallbackUrl,
   name,
   isMaintenance = false,
+  variant = "public",
 }: BillboardGalleryProps) {
+  const isAdmin = variant === "admin";
   const gallery = useMemo<BillboardImage[]>(() => {
     const source =
       images && images.length > 0
@@ -100,7 +110,14 @@ export function BillboardGallery({
 
   if (!active) {
     return (
-      <div className="grid aspect-16/10 place-items-center rounded-3xl border border-border bg-secondary text-muted-foreground">
+      <div
+        className={cn(
+          "grid place-items-center bg-secondary text-muted-foreground",
+          isAdmin
+            ? "h-80 rounded-[12px]"
+            : "aspect-16/10 rounded-3xl border border-border",
+        )}
+      >
         <div className="flex flex-col items-center gap-2 text-sm">
           <Camera className="h-8 w-8" aria-hidden />
           No photos available
@@ -116,7 +133,12 @@ export function BillboardGallery({
     <div>
       {/* Stage: fixed aspect keeps CLS at zero and the sticky calendar put. */}
       <div
-        className="relative aspect-16/10 overflow-hidden rounded-3xl border border-border bg-secondary"
+        className={cn(
+          "relative overflow-hidden bg-secondary",
+          isAdmin
+            ? "h-80 rounded-[12px]"
+            : "aspect-16/10 rounded-3xl border border-border",
+        )}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -133,55 +155,79 @@ export function BillboardGallery({
             fill
             priority={safeIndex === 0}
             fetchPriority={safeIndex === 0 ? "high" : undefined}
-            sizes={STAGE_SIZES}
+            sizes={isAdmin ? ADMIN_STAGE_SIZES : STAGE_SIZES}
             className="object-cover"
           />
         </button>
 
         {hasMultiple && (
           <>
-            <span className="absolute left-4 top-4 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
-              {safeIndex + 1} / {gallery.length}
-            </span>
+            {!isAdmin && (
+              <span className="absolute left-4 top-4 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+                {safeIndex + 1} / {gallery.length}
+              </span>
+            )}
             <button
               type="button"
               aria-label="Previous photo"
               onClick={goPrev}
-              className="absolute left-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-sm backdrop-blur transition hover:bg-background"
+              className={cn(
+                "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
+                isAdmin
+                  ? "left-4 bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
+                  : "left-3 bg-background/90 shadow-sm backdrop-blur hover:bg-background",
+              )}
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft
+                className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
+                strokeWidth={isAdmin ? 1.5 : undefined}
+              />
             </button>
             <button
               type="button"
               aria-label="Next photo"
               onClick={goNext}
-              className="absolute right-3 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-sm backdrop-blur transition hover:bg-background"
+              className={cn(
+                "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
+                isAdmin
+                  ? "right-4 bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
+                  : "right-3 bg-background/90 shadow-sm backdrop-blur hover:bg-background",
+              )}
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight
+                className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
+                strokeWidth={isAdmin ? 1.5 : undefined}
+              />
             </button>
           </>
         )}
 
-        {isMaintenance && (
+        {!isAdmin && isMaintenance && (
           <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background">
             <Sparkles className="h-3.5 w-3.5" /> Under Maintenance
           </span>
         )}
 
-        <button
-          type="button"
-          onClick={openLightbox}
-          aria-label="View fullscreen"
-          className="absolute bottom-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background"
-        >
-          <Maximize2 className="h-4 w-4" />
-        </button>
+        {!isAdmin && (
+          <button
+            type="button"
+            onClick={openLightbox}
+            aria-label="View fullscreen"
+            className="absolute bottom-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background"
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
-      {/* Filmstrip: offloads the "more angles exist" signal without a carousel lib. */}
+      {/* Filmstrip: offloads the "more angles exist" signal without a carousel lib.
+          Admin (291:828): h80, gap12, radius8, 3px inset #f54900 when selected. */}
       {hasMultiple && (
         <div
-          className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0"
+          className={cn(
+            "mt-3 flex snap-x gap-3 overflow-x-auto pb-1",
+            !isAdmin && "-mx-4 px-4 sm:mx-0 sm:px-0",
+          )}
           aria-label="Billboard photos"
         >
           {gallery.map((img, index) => {
@@ -195,10 +241,14 @@ export function BillboardGallery({
                 aria-label={`View photo ${index + 1}: ${altFor(index)}`}
                 aria-current={selected}
                 className={cn(
-                  "relative h-16 w-24 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-secondary transition",
-                  selected
-                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
-                    : "opacity-70 hover:opacity-100",
+                  "relative shrink-0 snap-start overflow-hidden bg-secondary",
+                  isAdmin
+                    ? "h-20 max-w-[200px] min-w-24 flex-1 basis-0 rounded-[8px]"
+                    : "h-16 w-24 rounded-xl border border-border transition",
+                  !isAdmin &&
+                    (selected
+                      ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                      : "opacity-70 hover:opacity-100"),
                 )}
               >
                 <Image
@@ -206,9 +256,15 @@ export function BillboardGallery({
                   alt=""
                   fill
                   loading="lazy"
-                  sizes="96px"
+                  sizes={isAdmin ? "(max-width: 768px) 96px, 200px" : "96px"}
                   className="object-cover"
                 />
+                {isAdmin && selected && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[8px] border-[3px] border-[#f54900]"
+                  />
+                )}
               </button>
             );
           })}
@@ -249,17 +305,33 @@ export function BillboardGallery({
                   type="button"
                   aria-label="Previous photo"
                   onClick={goPrev}
-                  className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-sm backdrop-blur transition hover:bg-background"
+                  className={cn(
+                    "absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
+                    isAdmin
+                      ? "bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
+                      : "bg-background/90 shadow-sm backdrop-blur hover:bg-background",
+                  )}
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft
+                    className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
+                    strokeWidth={isAdmin ? 1.5 : undefined}
+                  />
                 </button>
                 <button
                   type="button"
                   aria-label="Next photo"
                   onClick={goNext}
-                  className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-sm backdrop-blur transition hover:bg-background"
+                  className={cn(
+                    "absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
+                    isAdmin
+                      ? "bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
+                      : "bg-background/90 shadow-sm backdrop-blur hover:bg-background",
+                  )}
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight
+                    className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
+                    strokeWidth={isAdmin ? 1.5 : undefined}
+                  />
                 </button>
               </>
             )}
