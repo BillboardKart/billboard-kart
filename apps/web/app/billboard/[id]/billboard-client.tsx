@@ -5,22 +5,20 @@ import {
   BookOpen,
   ChevronRight,
   Eye,
-  Heart,
   Maximize2,
   Monitor,
-  Share2,
   Sparkles,
   Star,
   Users,
   CalendarDaysIcon,
   ChevronLeft,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { TopNav } from "@/components/app/TopNav";
+import { BillboardGallery } from "@/components/billboard/BillboardGallery";
 import { Button } from "@/components/ui/button";
 import type { Billboard } from "@/lib/billboards";
 import { useSelection } from "@/lib/selection";
@@ -182,38 +180,13 @@ export default function BillboardClient({
             <span className="truncate text-foreground">{billboard.name}</span>
           </nav>
 
-          {/* Hero image */}
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-secondary aspect-16/10">
-            {/* Swapped standard img for Next.js Image for better performance */}
-            <Image
-              src={billboard.image}
-              alt={billboard.name}
-              fill
-              unoptimized // Added to prevent Next.js image optimization errors with dummy external URLs
-              className="object-cover"
-            />
-            {billboard.status === "maintenance" && (
-              <span className="absolute left-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background">
-                <Sparkles className="h-3.5 w-3.5" /> Under Maintenance
-              </span>
-            )}
-            <div className="absolute right-4 top-4 flex gap-2">
-              <button
-                type="button"
-                aria-label="Save"
-                className="grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background"
-              >
-                <Heart className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Share"
-                className="grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background"
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+          {/* Photo gallery: stage + filmstrip + lightbox (replaces single hero) */}
+          <BillboardGallery
+            images={billboard.images}
+            fallbackUrl={billboard.image}
+            name={billboard.name}
+            isMaintenance={billboard.status === "maintenance"}
+          />
 
           {/* Title */}
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
