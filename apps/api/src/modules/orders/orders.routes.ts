@@ -41,11 +41,26 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
         // Postgres exclusion constraint: overlapping booking for same billboard.
         // Also treat serialization deadlocks (two concurrent overlapping requests)
         // as a conflict so the caller gets a clean 409 instead of a 500.
+        const errorCode =
+          error instanceof Error && "code" in error
+            ? (error as { code?: unknown }).code
+            : undefined;
         const isOverlapError =
           error instanceof Error &&
           (error.message.includes("booking_no_overlap") ||
-            error.code === "40P01" ||
+            errorCode === "40P01" ||
             /deadlock detected/i.test(error.message));
+
+        if (
+          error instanceof Error &&
+          error.message.includes("not available for booking")
+        ) {
+          set.status = 400;
+          return {
+            success: false,
+            error: error.message,
+          };
+        }
 
         if (isOverlapError) {
           set.status = 409;

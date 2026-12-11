@@ -1,5 +1,11 @@
 // api/src/modules/orders/orders.service.ts
-import { prisma, OrderStatus, BookingStatus, PaymentStatus } from "@repo/database";
+import {
+  prisma,
+  OrderStatus,
+  BookingStatus,
+  PaymentStatus,
+  BillboardLifecycleStatus,
+} from "@repo/database";
 import type { CreateOrderInput, ProcessPaymentInput } from "./orders.types";
 
 export class OrderService {
@@ -53,7 +59,13 @@ export class OrderService {
       where: {
         id: { in: items.map((i) => i.billboardId) },
       },
-      select: { id: true, slug: true, ownerId: true },
+      select: {
+        id: true,
+        slug: true,
+        ownerId: true,
+        lifecycleStatus: true,
+        deletedAt: true,
+      },
     });
 
     const billboardMap = new Map(billboards.map((b) => [b.id, b]));
@@ -63,6 +75,16 @@ export class OrderService {
       const billboard = billboardMap.get(item.billboardId);
       if (!billboard) {
         throw new Error(`Billboard not found: ${item.billboardId}`);
+      }
+      // Only approved (active) billboards can be booked — pending_review,
+      // rejected, draft etc. must never be reachable via a known UUID.
+      if (
+        billboard.deletedAt !== null ||
+        billboard.lifecycleStatus !== BillboardLifecycleStatus.active
+      ) {
+        throw new Error(
+          `Billboard is not available for booking: ${item.billboardId}`,
+        );
       }
       item.ownerId = billboard.ownerId;
     });
