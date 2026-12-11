@@ -21,3 +21,78 @@ export interface AdminDashboardStats {
   refundVolume: number;
   contentIssues: number;
 }
+
+/** Listing Review Queue tabs (Figma 291:441): Queue | Approved | Rejected. */
+export type ReviewQueueTab = "queue" | "approved" | "rejected";
+
+export type ReviewQueueSort = "newest" | "oldest";
+
+export interface ReviewQueueItem {
+  id: string;
+  name: string;
+  lifecycleStatus: string;
+  owner: { id: string; displayName: string; email: string };
+  city: string;
+  mediaType: string;
+  submittedAt: string;
+  /** Derived display state: Pending review | Approved | Rejected. */
+  verification: "Pending review" | "Approved" | "Rejected";
+  /** Derived from verification documents: Complete | In progress | Missing. */
+  documents: "Complete" | "In progress" | "Missing";
+  rejectionReason: string | null;
+}
+
+/**
+ * Partial edit payload for PATCH /admin/billboards/:id (sent as the
+ * `data` JSON field of a multipart form alongside photo/document files).
+ * Only provided fields are updated; the billboard's lifecycle status is
+ * never changed by an edit.
+ */
+export interface EditBillboardInput {
+  name?: string;
+  description?: string;
+  billboardTypeCode?: string;
+  cityId?: string;
+  area?: string;
+  landmark?: string;
+  mapsLink?: string;
+  latitude?: string;
+  longitude?: string;
+  widthFt?: string;
+  heightFt?: string;
+  illumination?: boolean;
+  trafficSide?: string;
+  facingDirection?: string;
+  roadType?: string;
+  peakHours?: string;
+  vehiclePedestrianMix?: string;
+  dailyReach?: string;
+  monthlyRate?: string;
+  minBookingDuration?: string;
+  printingCost?: string;
+  isAvailable?: boolean;
+  propertyOwnerDetails?: string;
+  formatType?: string;
+  resolution?: string;
+  aspectRatio?: string;
+  maxFileSizeMb?: string;
+  allowedFileTypes?: string;
+  designGuidelineNotes?: string;
+  licenseNumber?: string;
+  licenseExpiryDate?: string;
+  structuralCertificateExpiry?: string;
+}
+
+export interface ReviewQueueResponse {
+  tab: ReviewQueueTab;
+  pendingCount: number;
+  data: ReviewQueueItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
