@@ -375,6 +375,7 @@ export type UserWhereInput = {
   artworkUploads?: Prisma.ArtworkUploadListRelationFilter
   auditLogEntries?: Prisma.AuditLogListRelationFilter
   ownedBillboards?: Prisma.BillboardListRelationFilter
+  billboardsReviewed?: Prisma.BillboardListRelationFilter
   bookingItemsOwned?: Prisma.BookingItemListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   contractAcceptances?: Prisma.OrderContractAcceptanceListRelationFilter
@@ -417,6 +418,7 @@ export type UserOrderByWithRelationInput = {
   artworkUploads?: Prisma.ArtworkUploadOrderByRelationAggregateInput
   auditLogEntries?: Prisma.AuditLogOrderByRelationAggregateInput
   ownedBillboards?: Prisma.BillboardOrderByRelationAggregateInput
+  billboardsReviewed?: Prisma.BillboardOrderByRelationAggregateInput
   bookingItemsOwned?: Prisma.BookingItemOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
   contractAcceptances?: Prisma.OrderContractAcceptanceOrderByRelationAggregateInput
@@ -463,6 +465,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   artworkUploads?: Prisma.ArtworkUploadListRelationFilter
   auditLogEntries?: Prisma.AuditLogListRelationFilter
   ownedBillboards?: Prisma.BillboardListRelationFilter
+  billboardsReviewed?: Prisma.BillboardListRelationFilter
   bookingItemsOwned?: Prisma.BookingItemListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
   contractAcceptances?: Prisma.OrderContractAcceptanceListRelationFilter
@@ -565,6 +568,7 @@ export type UserCreateInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -607,6 +611,7 @@ export type UserUncheckedCreateInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -645,6 +650,7 @@ export type UserUpdateInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -687,6 +693,7 @@ export type UserUncheckedUpdateInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -783,6 +790,11 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type UserListRelationFilter = {
   every?: Prisma.UserWhereInput
   some?: Prisma.UserWhereInput
@@ -791,11 +803,6 @@ export type UserListRelationFilter = {
 
 export type UserOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UserNullableScalarRelationFilter = {
-  is?: Prisma.UserWhereInput | null
-  isNot?: Prisma.UserWhereInput | null
 }
 
 export type UserTenantIdEmailCompoundUniqueInput = {
@@ -942,12 +949,28 @@ export type UserCreateNestedOneWithoutOwnedBillboardsInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutBillboardsReviewedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBillboardsReviewedInput, Prisma.UserUncheckedCreateWithoutBillboardsReviewedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBillboardsReviewedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutOwnedBillboardsInput, Prisma.UserUncheckedCreateWithoutOwnedBillboardsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutOwnedBillboardsInput
   upsert?: Prisma.UserUpsertWithoutOwnedBillboardsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOwnedBillboardsInput, Prisma.UserUpdateWithoutOwnedBillboardsInput>, Prisma.UserUncheckedUpdateWithoutOwnedBillboardsInput>
+}
+
+export type UserUpdateOneWithoutBillboardsReviewedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBillboardsReviewedInput, Prisma.UserUncheckedCreateWithoutBillboardsReviewedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBillboardsReviewedInput
+  upsert?: Prisma.UserUpsertWithoutBillboardsReviewedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBillboardsReviewedInput, Prisma.UserUpdateWithoutBillboardsReviewedInput>, Prisma.UserUncheckedUpdateWithoutBillboardsReviewedInput>
 }
 
 export type UserCreateNestedOneWithoutContractAcceptancesInput = {
@@ -1207,6 +1230,7 @@ export type UserCreateWithoutArtworkUploadsInput = {
   businessAddress?: string | null
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -1248,6 +1272,7 @@ export type UserUncheckedCreateWithoutArtworkUploadsInput = {
   businessAddress?: string | null
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -1301,6 +1326,7 @@ export type UserUpdateWithoutArtworkUploadsInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -1342,6 +1368,7 @@ export type UserUncheckedUpdateWithoutArtworkUploadsInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -1380,6 +1407,7 @@ export type UserCreateWithoutOrdersPlacedInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -1421,6 +1449,7 @@ export type UserUncheckedCreateWithoutOrdersPlacedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -1474,6 +1503,7 @@ export type UserUpdateWithoutOrdersPlacedInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -1515,6 +1545,7 @@ export type UserUncheckedUpdateWithoutOrdersPlacedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -1552,6 +1583,7 @@ export type UserCreateWithoutBookingItemsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
   ordersPlaced?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
@@ -1593,6 +1625,7 @@ export type UserUncheckedCreateWithoutBookingItemsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
   ordersPlaced?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
@@ -1646,6 +1679,7 @@ export type UserUpdateWithoutBookingItemsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
   ordersPlaced?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
@@ -1687,6 +1721,7 @@ export type UserUncheckedUpdateWithoutBookingItemsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
   ordersPlaced?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
@@ -1723,6 +1758,7 @@ export type UserCreateWithoutOwnedBillboardsInput = {
   businessAddress?: string | null
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -1764,6 +1800,7 @@ export type UserUncheckedCreateWithoutOwnedBillboardsInput = {
   businessAddress?: string | null
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -1779,6 +1816,91 @@ export type UserUncheckedCreateWithoutOwnedBillboardsInput = {
 export type UserCreateOrConnectWithoutOwnedBillboardsInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutOwnedBillboardsInput, Prisma.UserUncheckedCreateWithoutOwnedBillboardsInput>
+}
+
+export type UserCreateWithoutBillboardsReviewedInput = {
+  id?: string
+  email: string
+  phone?: string | null
+  passwordHash: string
+  fullName: string
+  avatarUrl?: string | null
+  primaryRole?: $Enums.UserRoleCode
+  status?: $Enums.UserStatus
+  defaultLat?: number | null
+  defaultLng?: number | null
+  preferredCurrency?: string
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  businessName: string
+  businessContactName?: string | null
+  businessContactPhone?: string | null
+  businessContactEmail?: string | null
+  businessUrl?: string | null
+  gstNumber?: string | null
+  businessAddress?: string | null
+  artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
+  auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
+  ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
+  ordersPlaced?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutUserInput
+  payouts?: Prisma.PayoutCreateNestedManyWithoutOwnerInput
+  reviewsWritten?: Prisma.ReviewCreateNestedManyWithoutReviewerInput
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  defaultCity?: Prisma.CityCreateNestedOneWithoutUsersInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutUsersInput
+  verificationDocumentsOwned?: Prisma.VerificationDocumentCreateNestedManyWithoutOwnerInput
+  verificationDocumentsReviewed?: Prisma.VerificationDocumentCreateNestedManyWithoutReviewerInput
+}
+
+export type UserUncheckedCreateWithoutBillboardsReviewedInput = {
+  id?: string
+  tenantId?: string | null
+  email: string
+  phone?: string | null
+  passwordHash: string
+  fullName: string
+  avatarUrl?: string | null
+  primaryRole?: $Enums.UserRoleCode
+  status?: $Enums.UserStatus
+  defaultCityId?: string | null
+  defaultLat?: number | null
+  defaultLng?: number | null
+  preferredCurrency?: string
+  emailVerifiedAt?: Date | string | null
+  phoneVerifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  businessName: string
+  businessContactName?: string | null
+  businessContactPhone?: string | null
+  businessContactEmail?: string | null
+  businessUrl?: string | null
+  gstNumber?: string | null
+  businessAddress?: string | null
+  artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
+  auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
+  ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
+  ordersPlaced?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutUserInput
+  payouts?: Prisma.PayoutUncheckedCreateNestedManyWithoutOwnerInput
+  reviewsWritten?: Prisma.ReviewUncheckedCreateNestedManyWithoutReviewerInput
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  verificationDocumentsOwned?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutOwnerInput
+  verificationDocumentsReviewed?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type UserCreateOrConnectWithoutBillboardsReviewedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBillboardsReviewedInput, Prisma.UserUncheckedCreateWithoutBillboardsReviewedInput>
 }
 
 export type UserUpsertWithoutOwnedBillboardsInput = {
@@ -1817,6 +1939,7 @@ export type UserUpdateWithoutOwnedBillboardsInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -1858,6 +1981,98 @@ export type UserUncheckedUpdateWithoutOwnedBillboardsInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
+  bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
+  ordersPlaced?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutUserNestedInput
+  payouts?: Prisma.PayoutUncheckedUpdateManyWithoutOwnerNestedInput
+  reviewsWritten?: Prisma.ReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  verificationDocumentsOwned?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutOwnerNestedInput
+  verificationDocumentsReviewed?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserUpsertWithoutBillboardsReviewedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBillboardsReviewedInput, Prisma.UserUncheckedUpdateWithoutBillboardsReviewedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBillboardsReviewedInput, Prisma.UserUncheckedCreateWithoutBillboardsReviewedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBillboardsReviewedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBillboardsReviewedInput, Prisma.UserUncheckedUpdateWithoutBillboardsReviewedInput>
+}
+
+export type UserUpdateWithoutBillboardsReviewedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryRole?: Prisma.EnumUserRoleCodeFieldUpdateOperationsInput | $Enums.UserRoleCode
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  defaultLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  defaultLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  preferredCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessName?: Prisma.StringFieldUpdateOperationsInput | string
+  businessContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessContactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
+  auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
+  ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
+  ordersPlaced?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutUserNestedInput
+  payouts?: Prisma.PayoutUpdateManyWithoutOwnerNestedInput
+  reviewsWritten?: Prisma.ReviewUpdateManyWithoutReviewerNestedInput
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  defaultCity?: Prisma.CityUpdateOneWithoutUsersNestedInput
+  tenant?: Prisma.TenantUpdateOneWithoutUsersNestedInput
+  verificationDocumentsOwned?: Prisma.VerificationDocumentUpdateManyWithoutOwnerNestedInput
+  verificationDocumentsReviewed?: Prisma.VerificationDocumentUpdateManyWithoutReviewerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBillboardsReviewedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryRole?: Prisma.EnumUserRoleCodeFieldUpdateOperationsInput | $Enums.UserRoleCode
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  defaultCityId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  defaultLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  preferredCurrency?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  phoneVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessName?: Prisma.StringFieldUpdateOperationsInput | string
+  businessContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessContactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gstNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
+  auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
+  ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -1896,6 +2111,7 @@ export type UserCreateWithoutContractAcceptancesInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   ordersPlaced?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
@@ -1937,6 +2153,7 @@ export type UserUncheckedCreateWithoutContractAcceptancesInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   ordersPlaced?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
@@ -1990,6 +2207,7 @@ export type UserUpdateWithoutContractAcceptancesInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   ordersPlaced?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
@@ -2031,6 +2249,7 @@ export type UserUncheckedUpdateWithoutContractAcceptancesInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   ordersPlaced?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
@@ -2068,6 +2287,7 @@ export type UserCreateWithoutDefaultCityInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -2108,6 +2328,7 @@ export type UserUncheckedCreateWithoutDefaultCityInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -2202,6 +2423,7 @@ export type UserCreateWithoutNotificationsInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
   ordersPlaced?: Prisma.OrderCreateNestedManyWithoutAdvertiserInput
@@ -2243,6 +2465,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
   ordersPlaced?: Prisma.OrderUncheckedCreateNestedManyWithoutAdvertiserInput
@@ -2296,6 +2519,7 @@ export type UserUpdateWithoutNotificationsInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
   ordersPlaced?: Prisma.OrderUpdateManyWithoutAdvertiserNestedInput
@@ -2337,6 +2561,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
   ordersPlaced?: Prisma.OrderUncheckedUpdateManyWithoutAdvertiserNestedInput
@@ -2373,6 +2598,7 @@ export type UserCreateWithoutAuditLogEntriesInput = {
   businessAddress?: string | null
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -2414,6 +2640,7 @@ export type UserUncheckedCreateWithoutAuditLogEntriesInput = {
   businessAddress?: string | null
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -2467,6 +2694,7 @@ export type UserUpdateWithoutAuditLogEntriesInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -2508,6 +2736,7 @@ export type UserUncheckedUpdateWithoutAuditLogEntriesInput = {
   businessAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -2546,6 +2775,7 @@ export type UserCreateWithoutPaymentMethodsInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -2587,6 +2817,7 @@ export type UserUncheckedCreateWithoutPaymentMethodsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -2640,6 +2871,7 @@ export type UserUpdateWithoutPaymentMethodsInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -2681,6 +2913,7 @@ export type UserUncheckedUpdateWithoutPaymentMethodsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -2718,6 +2951,7 @@ export type UserCreateWithoutPayoutsInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -2759,6 +2993,7 @@ export type UserUncheckedCreateWithoutPayoutsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -2812,6 +3047,7 @@ export type UserUpdateWithoutPayoutsInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -2853,6 +3089,7 @@ export type UserUncheckedUpdateWithoutPayoutsInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -2890,6 +3127,7 @@ export type UserCreateWithoutReviewsWrittenInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -2931,6 +3169,7 @@ export type UserUncheckedCreateWithoutReviewsWrittenInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -2984,6 +3223,7 @@ export type UserUpdateWithoutReviewsWrittenInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3025,6 +3265,7 @@ export type UserUncheckedUpdateWithoutReviewsWrittenInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3062,6 +3303,7 @@ export type UserCreateWithoutTenantInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -3102,6 +3344,7 @@ export type UserUncheckedCreateWithoutTenantInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -3166,6 +3409,7 @@ export type UserCreateWithoutUserRolesInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -3207,6 +3451,7 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -3260,6 +3505,7 @@ export type UserUpdateWithoutUserRolesInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3301,6 +3547,7 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3338,6 +3585,7 @@ export type UserCreateWithoutVerificationDocumentsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -3379,6 +3627,7 @@ export type UserUncheckedCreateWithoutVerificationDocumentsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -3421,6 +3670,7 @@ export type UserCreateWithoutVerificationDocumentsReviewedInput = {
   artworkUploads?: Prisma.ArtworkUploadCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceCreateNestedManyWithoutAcceptorInput
@@ -3462,6 +3712,7 @@ export type UserUncheckedCreateWithoutVerificationDocumentsReviewedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedCreateNestedManyWithoutUploaderInput
   auditLogEntries?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorInput
   ownedBillboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutOwnerInput
+  billboardsReviewed?: Prisma.BillboardUncheckedCreateNestedManyWithoutReviewerInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedCreateNestedManyWithoutOwnerInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedCreateNestedManyWithoutAcceptorInput
@@ -3515,6 +3766,7 @@ export type UserUpdateWithoutVerificationDocumentsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3556,6 +3808,7 @@ export type UserUncheckedUpdateWithoutVerificationDocumentsOwnedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3604,6 +3857,7 @@ export type UserUpdateWithoutVerificationDocumentsReviewedInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3645,6 +3899,7 @@ export type UserUncheckedUpdateWithoutVerificationDocumentsReviewedInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3708,6 +3963,7 @@ export type UserUpdateWithoutDefaultCityInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3748,6 +4004,7 @@ export type UserUncheckedUpdateWithoutDefaultCityInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3838,6 +4095,7 @@ export type UserUpdateWithoutTenantInput = {
   artworkUploads?: Prisma.ArtworkUploadUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUpdateManyWithoutAcceptorNestedInput
@@ -3878,6 +4136,7 @@ export type UserUncheckedUpdateWithoutTenantInput = {
   artworkUploads?: Prisma.ArtworkUploadUncheckedUpdateManyWithoutUploaderNestedInput
   auditLogEntries?: Prisma.AuditLogUncheckedUpdateManyWithoutActorNestedInput
   ownedBillboards?: Prisma.BillboardUncheckedUpdateManyWithoutOwnerNestedInput
+  billboardsReviewed?: Prisma.BillboardUncheckedUpdateManyWithoutReviewerNestedInput
   bookingItemsOwned?: Prisma.BookingItemUncheckedUpdateManyWithoutOwnerNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
   contractAcceptances?: Prisma.OrderContractAcceptanceUncheckedUpdateManyWithoutAcceptorNestedInput
@@ -3925,6 +4184,7 @@ export type UserCountOutputType = {
   artworkUploads: number
   auditLogEntries: number
   ownedBillboards: number
+  billboardsReviewed: number
   bookingItemsOwned: number
   notifications: number
   contractAcceptances: number
@@ -3941,6 +4201,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   artworkUploads?: boolean | UserCountOutputTypeCountArtworkUploadsArgs
   auditLogEntries?: boolean | UserCountOutputTypeCountAuditLogEntriesArgs
   ownedBillboards?: boolean | UserCountOutputTypeCountOwnedBillboardsArgs
+  billboardsReviewed?: boolean | UserCountOutputTypeCountBillboardsReviewedArgs
   bookingItemsOwned?: boolean | UserCountOutputTypeCountBookingItemsOwnedArgs
   notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   contractAcceptances?: boolean | UserCountOutputTypeCountContractAcceptancesArgs
@@ -3981,6 +4242,13 @@ export type UserCountOutputTypeCountAuditLogEntriesArgs<ExtArgs extends runtime.
  * UserCountOutputType without action
  */
 export type UserCountOutputTypeCountOwnedBillboardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BillboardWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBillboardsReviewedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BillboardWhereInput
 }
 
@@ -4083,6 +4351,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   artworkUploads?: boolean | Prisma.User$artworkUploadsArgs<ExtArgs>
   auditLogEntries?: boolean | Prisma.User$auditLogEntriesArgs<ExtArgs>
   ownedBillboards?: boolean | Prisma.User$ownedBillboardsArgs<ExtArgs>
+  billboardsReviewed?: boolean | Prisma.User$billboardsReviewedArgs<ExtArgs>
   bookingItemsOwned?: boolean | Prisma.User$bookingItemsOwnedArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   contractAcceptances?: boolean | Prisma.User$contractAcceptancesArgs<ExtArgs>
@@ -4188,6 +4457,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   artworkUploads?: boolean | Prisma.User$artworkUploadsArgs<ExtArgs>
   auditLogEntries?: boolean | Prisma.User$auditLogEntriesArgs<ExtArgs>
   ownedBillboards?: boolean | Prisma.User$ownedBillboardsArgs<ExtArgs>
+  billboardsReviewed?: boolean | Prisma.User$billboardsReviewedArgs<ExtArgs>
   bookingItemsOwned?: boolean | Prisma.User$bookingItemsOwnedArgs<ExtArgs>
   notifications?: boolean | Prisma.User$notificationsArgs<ExtArgs>
   contractAcceptances?: boolean | Prisma.User$contractAcceptancesArgs<ExtArgs>
@@ -4217,6 +4487,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     artworkUploads: Prisma.$ArtworkUploadPayload<ExtArgs>[]
     auditLogEntries: Prisma.$AuditLogPayload<ExtArgs>[]
     ownedBillboards: Prisma.$BillboardPayload<ExtArgs>[]
+    billboardsReviewed: Prisma.$BillboardPayload<ExtArgs>[]
     bookingItemsOwned: Prisma.$BookingItemPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
     contractAcceptances: Prisma.$OrderContractAcceptancePayload<ExtArgs>[]
@@ -4652,6 +4923,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   artworkUploads<T extends Prisma.User$artworkUploadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$artworkUploadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArtworkUploadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogEntries<T extends Prisma.User$auditLogEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ownedBillboards<T extends Prisma.User$ownedBillboardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ownedBillboardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillboardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  billboardsReviewed<T extends Prisma.User$billboardsReviewedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$billboardsReviewedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillboardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookingItemsOwned<T extends Prisma.User$bookingItemsOwnedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingItemsOwnedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.User$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   contractAcceptances<T extends Prisma.User$contractAcceptancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$contractAcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderContractAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5169,6 +5441,30 @@ export type User$auditLogEntriesArgs<ExtArgs extends runtime.Types.Extensions.In
  * User.ownedBillboards
  */
 export type User$ownedBillboardsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Billboard
+   */
+  select?: Prisma.BillboardSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Billboard
+   */
+  omit?: Prisma.BillboardOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillboardInclude<ExtArgs> | null
+  where?: Prisma.BillboardWhereInput
+  orderBy?: Prisma.BillboardOrderByWithRelationInput | Prisma.BillboardOrderByWithRelationInput[]
+  cursor?: Prisma.BillboardWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BillboardScalarFieldEnum | Prisma.BillboardScalarFieldEnum[]
+}
+
+/**
+ * User.billboardsReviewed
+ */
+export type User$billboardsReviewedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Billboard
    */

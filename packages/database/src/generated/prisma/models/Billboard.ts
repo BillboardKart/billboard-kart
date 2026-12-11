@@ -65,6 +65,9 @@ export type BillboardMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
+  reviewedBy: string | null
+  reviewedAt: Date | null
+  rejectionReason: string | null
   illumination: boolean | null
   trafficSide: string | null
   facingDirection: string | null
@@ -97,6 +100,9 @@ export type BillboardMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
+  reviewedBy: string | null
+  reviewedAt: Date | null
+  rejectionReason: string | null
   illumination: boolean | null
   trafficSide: string | null
   facingDirection: string | null
@@ -130,6 +136,9 @@ export type BillboardCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   deletedAt: number
+  reviewedBy: number
+  reviewedAt: number
+  rejectionReason: number
   illumination: number
   trafficSide: number
   facingDirection: number
@@ -182,6 +191,9 @@ export type BillboardMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
+  reviewedBy?: true
+  reviewedAt?: true
+  rejectionReason?: true
   illumination?: true
   trafficSide?: true
   facingDirection?: true
@@ -214,6 +226,9 @@ export type BillboardMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
+  reviewedBy?: true
+  reviewedAt?: true
+  rejectionReason?: true
   illumination?: true
   trafficSide?: true
   facingDirection?: true
@@ -247,6 +262,9 @@ export type BillboardCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
+  reviewedBy?: true
+  reviewedAt?: true
+  rejectionReason?: true
   illumination?: true
   trafficSide?: true
   facingDirection?: true
@@ -367,6 +385,9 @@ export type BillboardGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
+  reviewedBy: string | null
+  reviewedAt: Date | null
+  rejectionReason: string | null
   illumination: boolean
   trafficSide: string | null
   facingDirection: string | null
@@ -423,6 +444,9 @@ export type BillboardWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  reviewedBy?: Prisma.UuidNullableFilter<"Billboard"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Billboard"> | string | null
   illumination?: Prisma.BoolFilter<"Billboard"> | boolean
   trafficSide?: Prisma.StringNullableFilter<"Billboard"> | string | null
   facingDirection?: Prisma.StringNullableFilter<"Billboard"> | string | null
@@ -439,6 +463,7 @@ export type BillboardWhereInput = {
   address?: Prisma.XOR<Prisma.AddressScalarRelationFilter, Prisma.AddressWhereInput>
   billboardType?: Prisma.XOR<Prisma.BillboardTypeScalarRelationFilter, Prisma.BillboardTypeWhereInput>
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  reviewer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
   bookingItems?: Prisma.BookingItemListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -467,6 +492,9 @@ export type BillboardOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   illumination?: Prisma.SortOrder
   trafficSide?: Prisma.SortOrderInput | Prisma.SortOrder
   facingDirection?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -483,6 +511,7 @@ export type BillboardOrderByWithRelationInput = {
   address?: Prisma.AddressOrderByWithRelationInput
   billboardType?: Prisma.BillboardTypeOrderByWithRelationInput
   owner?: Prisma.UserOrderByWithRelationInput
+  reviewer?: Prisma.UserOrderByWithRelationInput
   tenant?: Prisma.TenantOrderByWithRelationInput
   bookingItems?: Prisma.BookingItemOrderByRelationAggregateInput
   reviews?: Prisma.ReviewOrderByRelationAggregateInput
@@ -514,6 +543,9 @@ export type BillboardWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  reviewedBy?: Prisma.UuidNullableFilter<"Billboard"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Billboard"> | string | null
   illumination?: Prisma.BoolFilter<"Billboard"> | boolean
   trafficSide?: Prisma.StringNullableFilter<"Billboard"> | string | null
   facingDirection?: Prisma.StringNullableFilter<"Billboard"> | string | null
@@ -530,6 +562,7 @@ export type BillboardWhereUniqueInput = Prisma.AtLeast<{
   address?: Prisma.XOR<Prisma.AddressScalarRelationFilter, Prisma.AddressWhereInput>
   billboardType?: Prisma.XOR<Prisma.BillboardTypeScalarRelationFilter, Prisma.BillboardTypeWhereInput>
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  reviewer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   tenant?: Prisma.XOR<Prisma.TenantNullableScalarRelationFilter, Prisma.TenantWhereInput> | null
   bookingItems?: Prisma.BookingItemListRelationFilter
   reviews?: Prisma.ReviewListRelationFilter
@@ -558,6 +591,9 @@ export type BillboardOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   illumination?: Prisma.SortOrder
   trafficSide?: Prisma.SortOrderInput | Prisma.SortOrder
   facingDirection?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -599,6 +635,9 @@ export type BillboardScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Billboard"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Billboard"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Billboard"> | Date | string | null
+  reviewedBy?: Prisma.UuidNullableWithAggregatesFilter<"Billboard"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Billboard"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"Billboard"> | string | null
   illumination?: Prisma.BoolWithAggregatesFilter<"Billboard"> | boolean
   trafficSide?: Prisma.StringNullableWithAggregatesFilter<"Billboard"> | string | null
   facingDirection?: Prisma.StringNullableWithAggregatesFilter<"Billboard"> | string | null
@@ -628,6 +667,8 @@ export type BillboardCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -644,6 +685,7 @@ export type BillboardCreateInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -672,6 +714,9 @@ export type BillboardUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -708,6 +753,8 @@ export type BillboardUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -724,6 +771,7 @@ export type BillboardUpdateInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -752,6 +800,9 @@ export type BillboardUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -792,6 +843,9 @@ export type BillboardCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -821,6 +875,8 @@ export type BillboardUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -854,6 +910,9 @@ export type BillboardUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -902,6 +961,9 @@ export type BillboardCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  reviewedBy?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   illumination?: Prisma.SortOrder
   trafficSide?: Prisma.SortOrder
   facingDirection?: Prisma.SortOrder
@@ -943,6 +1005,9 @@ export type BillboardMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  reviewedBy?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   illumination?: Prisma.SortOrder
   trafficSide?: Prisma.SortOrder
   facingDirection?: Prisma.SortOrder
@@ -975,6 +1040,9 @@ export type BillboardMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+  reviewedBy?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   illumination?: Prisma.SortOrder
   trafficSide?: Prisma.SortOrder
   facingDirection?: Prisma.SortOrder
@@ -1225,10 +1293,24 @@ export type BillboardCreateNestedManyWithoutOwnerInput = {
   connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
 }
 
+export type BillboardCreateNestedManyWithoutReviewerInput = {
+  create?: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput> | Prisma.BillboardCreateWithoutReviewerInput[] | Prisma.BillboardUncheckedCreateWithoutReviewerInput[]
+  connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutReviewerInput | Prisma.BillboardCreateOrConnectWithoutReviewerInput[]
+  createMany?: Prisma.BillboardCreateManyReviewerInputEnvelope
+  connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+}
+
 export type BillboardUncheckedCreateNestedManyWithoutOwnerInput = {
   create?: Prisma.XOR<Prisma.BillboardCreateWithoutOwnerInput, Prisma.BillboardUncheckedCreateWithoutOwnerInput> | Prisma.BillboardCreateWithoutOwnerInput[] | Prisma.BillboardUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutOwnerInput | Prisma.BillboardCreateOrConnectWithoutOwnerInput[]
   createMany?: Prisma.BillboardCreateManyOwnerInputEnvelope
+  connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+}
+
+export type BillboardUncheckedCreateNestedManyWithoutReviewerInput = {
+  create?: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput> | Prisma.BillboardCreateWithoutReviewerInput[] | Prisma.BillboardUncheckedCreateWithoutReviewerInput[]
+  connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutReviewerInput | Prisma.BillboardCreateOrConnectWithoutReviewerInput[]
+  createMany?: Prisma.BillboardCreateManyReviewerInputEnvelope
   connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
 }
 
@@ -1246,6 +1328,20 @@ export type BillboardUpdateManyWithoutOwnerNestedInput = {
   deleteMany?: Prisma.BillboardScalarWhereInput | Prisma.BillboardScalarWhereInput[]
 }
 
+export type BillboardUpdateManyWithoutReviewerNestedInput = {
+  create?: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput> | Prisma.BillboardCreateWithoutReviewerInput[] | Prisma.BillboardUncheckedCreateWithoutReviewerInput[]
+  connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutReviewerInput | Prisma.BillboardCreateOrConnectWithoutReviewerInput[]
+  upsert?: Prisma.BillboardUpsertWithWhereUniqueWithoutReviewerInput | Prisma.BillboardUpsertWithWhereUniqueWithoutReviewerInput[]
+  createMany?: Prisma.BillboardCreateManyReviewerInputEnvelope
+  set?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  disconnect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  delete?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  update?: Prisma.BillboardUpdateWithWhereUniqueWithoutReviewerInput | Prisma.BillboardUpdateWithWhereUniqueWithoutReviewerInput[]
+  updateMany?: Prisma.BillboardUpdateManyWithWhereWithoutReviewerInput | Prisma.BillboardUpdateManyWithWhereWithoutReviewerInput[]
+  deleteMany?: Prisma.BillboardScalarWhereInput | Prisma.BillboardScalarWhereInput[]
+}
+
 export type BillboardUncheckedUpdateManyWithoutOwnerNestedInput = {
   create?: Prisma.XOR<Prisma.BillboardCreateWithoutOwnerInput, Prisma.BillboardUncheckedCreateWithoutOwnerInput> | Prisma.BillboardCreateWithoutOwnerInput[] | Prisma.BillboardUncheckedCreateWithoutOwnerInput[]
   connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutOwnerInput | Prisma.BillboardCreateOrConnectWithoutOwnerInput[]
@@ -1257,6 +1353,20 @@ export type BillboardUncheckedUpdateManyWithoutOwnerNestedInput = {
   connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
   update?: Prisma.BillboardUpdateWithWhereUniqueWithoutOwnerInput | Prisma.BillboardUpdateWithWhereUniqueWithoutOwnerInput[]
   updateMany?: Prisma.BillboardUpdateManyWithWhereWithoutOwnerInput | Prisma.BillboardUpdateManyWithWhereWithoutOwnerInput[]
+  deleteMany?: Prisma.BillboardScalarWhereInput | Prisma.BillboardScalarWhereInput[]
+}
+
+export type BillboardUncheckedUpdateManyWithoutReviewerNestedInput = {
+  create?: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput> | Prisma.BillboardCreateWithoutReviewerInput[] | Prisma.BillboardUncheckedCreateWithoutReviewerInput[]
+  connectOrCreate?: Prisma.BillboardCreateOrConnectWithoutReviewerInput | Prisma.BillboardCreateOrConnectWithoutReviewerInput[]
+  upsert?: Prisma.BillboardUpsertWithWhereUniqueWithoutReviewerInput | Prisma.BillboardUpsertWithWhereUniqueWithoutReviewerInput[]
+  createMany?: Prisma.BillboardCreateManyReviewerInputEnvelope
+  set?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  disconnect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  delete?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  connect?: Prisma.BillboardWhereUniqueInput | Prisma.BillboardWhereUniqueInput[]
+  update?: Prisma.BillboardUpdateWithWhereUniqueWithoutReviewerInput | Prisma.BillboardUpdateWithWhereUniqueWithoutReviewerInput[]
+  updateMany?: Prisma.BillboardUpdateManyWithWhereWithoutReviewerInput | Prisma.BillboardUpdateManyWithWhereWithoutReviewerInput[]
   deleteMany?: Prisma.BillboardScalarWhereInput | Prisma.BillboardScalarWhereInput[]
 }
 
@@ -1294,6 +1404,8 @@ export type BillboardCreateWithoutBookingItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1310,6 +1422,7 @@ export type BillboardCreateWithoutBookingItemsInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutBillboardInput
@@ -1337,6 +1450,9 @@ export type BillboardUncheckedCreateWithoutBookingItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1388,6 +1504,8 @@ export type BillboardUpdateWithoutBookingItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1404,6 +1522,7 @@ export type BillboardUpdateWithoutBookingItemsInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutBillboardNestedInput
@@ -1431,6 +1550,9 @@ export type BillboardUncheckedUpdateWithoutBookingItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1466,6 +1588,8 @@ export type BillboardCreateWithoutBillboardTypeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1481,6 +1605,7 @@ export type BillboardCreateWithoutBillboardTypeInput = {
   billboardTags?: Prisma.BillboardTagCreateNestedManyWithoutBillboardInput
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -1508,6 +1633,9 @@ export type BillboardUncheckedCreateWithoutBillboardTypeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1577,6 +1705,9 @@ export type BillboardScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Billboard"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  reviewedBy?: Prisma.UuidNullableFilter<"Billboard"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"Billboard"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Billboard"> | string | null
   illumination?: Prisma.BoolFilter<"Billboard"> | boolean
   trafficSide?: Prisma.StringNullableFilter<"Billboard"> | string | null
   facingDirection?: Prisma.StringNullableFilter<"Billboard"> | string | null
@@ -1606,6 +1737,8 @@ export type BillboardCreateWithoutBillboardTagsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1621,6 +1754,7 @@ export type BillboardCreateWithoutBillboardTagsInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -1649,6 +1783,9 @@ export type BillboardUncheckedCreateWithoutBillboardTagsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1700,6 +1837,8 @@ export type BillboardUpdateWithoutBillboardTagsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1715,6 +1854,7 @@ export type BillboardUpdateWithoutBillboardTagsInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -1743,6 +1883,9 @@ export type BillboardUncheckedUpdateWithoutBillboardTagsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1778,6 +1921,8 @@ export type BillboardCreateWithoutMediaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1793,6 +1938,7 @@ export type BillboardCreateWithoutMediaInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -1821,6 +1967,9 @@ export type BillboardUncheckedCreateWithoutMediaInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1872,6 +2021,8 @@ export type BillboardUpdateWithoutMediaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1887,6 +2038,7 @@ export type BillboardUpdateWithoutMediaInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -1915,6 +2067,9 @@ export type BillboardUncheckedUpdateWithoutMediaInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1950,6 +2105,8 @@ export type BillboardCreateWithoutDesignGuidelinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -1965,6 +2122,7 @@ export type BillboardCreateWithoutDesignGuidelinesInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -1993,6 +2151,9 @@ export type BillboardUncheckedCreateWithoutDesignGuidelinesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2044,6 +2205,8 @@ export type BillboardUpdateWithoutDesignGuidelinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2059,6 +2222,7 @@ export type BillboardUpdateWithoutDesignGuidelinesInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -2087,6 +2251,9 @@ export type BillboardUncheckedUpdateWithoutDesignGuidelinesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2122,6 +2289,8 @@ export type BillboardCreateWithoutAddressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2137,6 +2306,7 @@ export type BillboardCreateWithoutAddressInput = {
   billboardTags?: Prisma.BillboardTagCreateNestedManyWithoutBillboardInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -2164,6 +2334,9 @@ export type BillboardUncheckedCreateWithoutAddressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2226,6 +2399,8 @@ export type BillboardCreateWithoutPricingInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2241,6 +2416,7 @@ export type BillboardCreateWithoutPricingInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -2269,6 +2445,9 @@ export type BillboardUncheckedCreateWithoutPricingInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2320,6 +2499,8 @@ export type BillboardUpdateWithoutPricingInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2335,6 +2516,7 @@ export type BillboardUpdateWithoutPricingInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -2363,6 +2545,9 @@ export type BillboardUncheckedUpdateWithoutPricingInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2398,6 +2583,8 @@ export type BillboardCreateWithoutReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2414,6 +2601,7 @@ export type BillboardCreateWithoutReviewsInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutBillboardInput
@@ -2441,6 +2629,9 @@ export type BillboardUncheckedCreateWithoutReviewsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2492,6 +2683,8 @@ export type BillboardUpdateWithoutReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2508,6 +2701,7 @@ export type BillboardUpdateWithoutReviewsInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutBillboardNestedInput
@@ -2535,6 +2729,9 @@ export type BillboardUncheckedUpdateWithoutReviewsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2570,6 +2767,8 @@ export type BillboardCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2586,6 +2785,7 @@ export type BillboardCreateWithoutTenantInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
   verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutBillboardInput
@@ -2612,6 +2812,9 @@ export type BillboardUncheckedCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2674,6 +2877,8 @@ export type BillboardCreateWithoutOwnerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2689,6 +2894,7 @@ export type BillboardCreateWithoutOwnerInput = {
   billboardTags?: Prisma.BillboardTagCreateNestedManyWithoutBillboardInput
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -2716,6 +2922,9 @@ export type BillboardUncheckedCreateWithoutOwnerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2744,6 +2953,100 @@ export type BillboardCreateManyOwnerInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type BillboardCreateWithoutReviewerInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  widthFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: string | null
+  visibilityLabel?: string | null
+  dailyReach?: number | null
+  lifecycleStatus?: $Enums.BillboardLifecycleStatus
+  quickStatus?: $Enums.BillboardQuickStatus
+  ratingAvg?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  illumination?: boolean
+  trafficSide?: string | null
+  facingDirection?: string | null
+  roadType?: string | null
+  peakHours?: string | null
+  vehiclePedestrianMix?: string | null
+  minBookingDuration?: string
+  printingCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: string | null
+  designGuidelines?: Prisma.BillboardDesignGuidelineCreateNestedOneWithoutBillboardInput
+  media?: Prisma.BillboardMediaCreateNestedManyWithoutBillboardInput
+  pricing?: Prisma.BillboardPricingCreateNestedManyWithoutBillboardInput
+  billboardTags?: Prisma.BillboardTagCreateNestedManyWithoutBillboardInput
+  address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
+  billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
+  owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
+  bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
+  reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
+  verificationDocuments?: Prisma.VerificationDocumentCreateNestedManyWithoutBillboardInput
+}
+
+export type BillboardUncheckedCreateWithoutReviewerInput = {
+  id?: string
+  tenantId?: string | null
+  ownerId: string
+  billboardTypeId: string
+  addressId: string
+  name: string
+  slug: string
+  description?: string | null
+  widthFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: string | null
+  visibilityLabel?: string | null
+  dailyReach?: number | null
+  lifecycleStatus?: $Enums.BillboardLifecycleStatus
+  quickStatus?: $Enums.BillboardQuickStatus
+  ratingAvg?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  illumination?: boolean
+  trafficSide?: string | null
+  facingDirection?: string | null
+  roadType?: string | null
+  peakHours?: string | null
+  vehiclePedestrianMix?: string | null
+  minBookingDuration?: string
+  printingCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: string | null
+  designGuidelines?: Prisma.BillboardDesignGuidelineUncheckedCreateNestedOneWithoutBillboardInput
+  media?: Prisma.BillboardMediaUncheckedCreateNestedManyWithoutBillboardInput
+  pricing?: Prisma.BillboardPricingUncheckedCreateNestedManyWithoutBillboardInput
+  billboardTags?: Prisma.BillboardTagUncheckedCreateNestedManyWithoutBillboardInput
+  bookingItems?: Prisma.BookingItemUncheckedCreateNestedManyWithoutBillboardInput
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBillboardInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedCreateNestedManyWithoutBillboardInput
+}
+
+export type BillboardCreateOrConnectWithoutReviewerInput = {
+  where: Prisma.BillboardWhereUniqueInput
+  create: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput>
+}
+
+export type BillboardCreateManyReviewerInputEnvelope = {
+  data: Prisma.BillboardCreateManyReviewerInput | Prisma.BillboardCreateManyReviewerInput[]
+  skipDuplicates?: boolean
+}
+
 export type BillboardUpsertWithWhereUniqueWithoutOwnerInput = {
   where: Prisma.BillboardWhereUniqueInput
   update: Prisma.XOR<Prisma.BillboardUpdateWithoutOwnerInput, Prisma.BillboardUncheckedUpdateWithoutOwnerInput>
@@ -2758,6 +3061,22 @@ export type BillboardUpdateWithWhereUniqueWithoutOwnerInput = {
 export type BillboardUpdateManyWithWhereWithoutOwnerInput = {
   where: Prisma.BillboardScalarWhereInput
   data: Prisma.XOR<Prisma.BillboardUpdateManyMutationInput, Prisma.BillboardUncheckedUpdateManyWithoutOwnerInput>
+}
+
+export type BillboardUpsertWithWhereUniqueWithoutReviewerInput = {
+  where: Prisma.BillboardWhereUniqueInput
+  update: Prisma.XOR<Prisma.BillboardUpdateWithoutReviewerInput, Prisma.BillboardUncheckedUpdateWithoutReviewerInput>
+  create: Prisma.XOR<Prisma.BillboardCreateWithoutReviewerInput, Prisma.BillboardUncheckedCreateWithoutReviewerInput>
+}
+
+export type BillboardUpdateWithWhereUniqueWithoutReviewerInput = {
+  where: Prisma.BillboardWhereUniqueInput
+  data: Prisma.XOR<Prisma.BillboardUpdateWithoutReviewerInput, Prisma.BillboardUncheckedUpdateWithoutReviewerInput>
+}
+
+export type BillboardUpdateManyWithWhereWithoutReviewerInput = {
+  where: Prisma.BillboardScalarWhereInput
+  data: Prisma.XOR<Prisma.BillboardUpdateManyMutationInput, Prisma.BillboardUncheckedUpdateManyWithoutReviewerInput>
 }
 
 export type BillboardCreateWithoutVerificationDocumentsInput = {
@@ -2778,6 +3097,8 @@ export type BillboardCreateWithoutVerificationDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2794,6 +3115,7 @@ export type BillboardCreateWithoutVerificationDocumentsInput = {
   address: Prisma.AddressCreateNestedOneWithoutBillboardsInput
   billboardType: Prisma.BillboardTypeCreateNestedOneWithoutBillboardsInput
   owner: Prisma.UserCreateNestedOneWithoutOwnedBillboardsInput
+  reviewer?: Prisma.UserCreateNestedOneWithoutBillboardsReviewedInput
   tenant?: Prisma.TenantCreateNestedOneWithoutBillboardsInput
   bookingItems?: Prisma.BookingItemCreateNestedManyWithoutBillboardInput
   reviews?: Prisma.ReviewCreateNestedManyWithoutBillboardInput
@@ -2821,6 +3143,9 @@ export type BillboardUncheckedCreateWithoutVerificationDocumentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2872,6 +3197,8 @@ export type BillboardUpdateWithoutVerificationDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2888,6 +3215,7 @@ export type BillboardUpdateWithoutVerificationDocumentsInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -2915,6 +3243,9 @@ export type BillboardUncheckedUpdateWithoutVerificationDocumentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2953,6 +3284,9 @@ export type BillboardCreateManyBillboardTypeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -2982,6 +3316,8 @@ export type BillboardUpdateWithoutBillboardTypeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2997,6 +3333,7 @@ export type BillboardUpdateWithoutBillboardTypeInput = {
   billboardTags?: Prisma.BillboardTagUpdateManyWithoutBillboardNestedInput
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -3024,6 +3361,9 @@ export type BillboardUncheckedUpdateWithoutBillboardTypeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3063,6 +3403,9 @@ export type BillboardUncheckedUpdateManyWithoutBillboardTypeInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3095,6 +3438,9 @@ export type BillboardCreateManyAddressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -3124,6 +3470,8 @@ export type BillboardUpdateWithoutAddressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3139,6 +3487,7 @@ export type BillboardUpdateWithoutAddressInput = {
   billboardTags?: Prisma.BillboardTagUpdateManyWithoutBillboardNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -3166,6 +3515,9 @@ export type BillboardUncheckedUpdateWithoutAddressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3205,6 +3557,9 @@ export type BillboardUncheckedUpdateManyWithoutAddressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3237,6 +3592,9 @@ export type BillboardCreateManyTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -3266,6 +3624,8 @@ export type BillboardUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3282,6 +3642,7 @@ export type BillboardUpdateWithoutTenantInput = {
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
   owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
   verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutBillboardNestedInput
@@ -3308,6 +3669,9 @@ export type BillboardUncheckedUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3347,6 +3711,9 @@ export type BillboardUncheckedUpdateManyWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3379,6 +3746,44 @@ export type BillboardCreateManyOwnerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  reviewedBy?: string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
+  illumination?: boolean
+  trafficSide?: string | null
+  facingDirection?: string | null
+  roadType?: string | null
+  peakHours?: string | null
+  vehiclePedestrianMix?: string | null
+  minBookingDuration?: string
+  printingCost?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: string | null
+}
+
+export type BillboardCreateManyReviewerInput = {
+  id?: string
+  tenantId?: string | null
+  ownerId: string
+  billboardTypeId: string
+  addressId: string
+  name: string
+  slug: string
+  description?: string | null
+  widthFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: string | null
+  visibilityLabel?: string | null
+  dailyReach?: number | null
+  lifecycleStatus?: $Enums.BillboardLifecycleStatus
+  quickStatus?: $Enums.BillboardQuickStatus
+  ratingAvg?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   illumination?: boolean
   trafficSide?: string | null
   facingDirection?: string | null
@@ -3408,6 +3813,8 @@ export type BillboardUpdateWithoutOwnerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3423,6 +3830,7 @@ export type BillboardUpdateWithoutOwnerInput = {
   billboardTags?: Prisma.BillboardTagUpdateManyWithoutBillboardNestedInput
   address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
   billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
+  reviewer?: Prisma.UserUpdateOneWithoutBillboardsReviewedNestedInput
   tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
   bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
   reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
@@ -3450,6 +3858,9 @@ export type BillboardUncheckedUpdateWithoutOwnerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3489,6 +3900,128 @@ export type BillboardUncheckedUpdateManyWithoutOwnerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roadType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  peakHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vehiclePedestrianMix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minBookingDuration?: Prisma.StringFieldUpdateOperationsInput | string
+  printingCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type BillboardUpdateWithoutReviewerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  widthFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibilityLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyReach?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lifecycleStatus?: Prisma.EnumBillboardLifecycleStatusFieldUpdateOperationsInput | $Enums.BillboardLifecycleStatus
+  quickStatus?: Prisma.EnumBillboardQuickStatusFieldUpdateOperationsInput | $Enums.BillboardQuickStatus
+  ratingAvg?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roadType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  peakHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vehiclePedestrianMix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minBookingDuration?: Prisma.StringFieldUpdateOperationsInput | string
+  printingCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designGuidelines?: Prisma.BillboardDesignGuidelineUpdateOneWithoutBillboardNestedInput
+  media?: Prisma.BillboardMediaUpdateManyWithoutBillboardNestedInput
+  pricing?: Prisma.BillboardPricingUpdateManyWithoutBillboardNestedInput
+  billboardTags?: Prisma.BillboardTagUpdateManyWithoutBillboardNestedInput
+  address?: Prisma.AddressUpdateOneRequiredWithoutBillboardsNestedInput
+  billboardType?: Prisma.BillboardTypeUpdateOneRequiredWithoutBillboardsNestedInput
+  owner?: Prisma.UserUpdateOneRequiredWithoutOwnedBillboardsNestedInput
+  tenant?: Prisma.TenantUpdateOneWithoutBillboardsNestedInput
+  bookingItems?: Prisma.BookingItemUpdateManyWithoutBillboardNestedInput
+  reviews?: Prisma.ReviewUpdateManyWithoutBillboardNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUpdateManyWithoutBillboardNestedInput
+}
+
+export type BillboardUncheckedUpdateWithoutReviewerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  billboardTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  addressId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  widthFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibilityLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyReach?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lifecycleStatus?: Prisma.EnumBillboardLifecycleStatusFieldUpdateOperationsInput | $Enums.BillboardLifecycleStatus
+  quickStatus?: Prisma.EnumBillboardQuickStatusFieldUpdateOperationsInput | $Enums.BillboardQuickStatus
+  ratingAvg?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roadType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  peakHours?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vehiclePedestrianMix?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  minBookingDuration?: Prisma.StringFieldUpdateOperationsInput | string
+  printingCost?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  propertyOwnerDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designGuidelines?: Prisma.BillboardDesignGuidelineUncheckedUpdateOneWithoutBillboardNestedInput
+  media?: Prisma.BillboardMediaUncheckedUpdateManyWithoutBillboardNestedInput
+  pricing?: Prisma.BillboardPricingUncheckedUpdateManyWithoutBillboardNestedInput
+  billboardTags?: Prisma.BillboardTagUncheckedUpdateManyWithoutBillboardNestedInput
+  bookingItems?: Prisma.BookingItemUncheckedUpdateManyWithoutBillboardNestedInput
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutBillboardNestedInput
+  verificationDocuments?: Prisma.VerificationDocumentUncheckedUpdateManyWithoutBillboardNestedInput
+}
+
+export type BillboardUncheckedUpdateManyWithoutReviewerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  billboardTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  addressId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  widthFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  heightFt?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  sizeDisplay?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visibilityLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyReach?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lifecycleStatus?: Prisma.EnumBillboardLifecycleStatusFieldUpdateOperationsInput | $Enums.BillboardLifecycleStatus
+  quickStatus?: Prisma.EnumBillboardQuickStatusFieldUpdateOperationsInput | $Enums.BillboardQuickStatus
+  ratingAvg?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  ratingCount?: Prisma.IntFieldUpdateOperationsInput | number
+  attributes?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   illumination?: Prisma.BoolFieldUpdateOperationsInput | boolean
   trafficSide?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   facingDirection?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3598,6 +4131,9 @@ export type BillboardSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
+  reviewedBy?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   illumination?: boolean
   trafficSide?: boolean
   facingDirection?: boolean
@@ -3614,6 +4150,7 @@ export type BillboardSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
   bookingItems?: boolean | Prisma.Billboard$bookingItemsArgs<ExtArgs>
   reviews?: boolean | Prisma.Billboard$reviewsArgs<ExtArgs>
@@ -3643,6 +4180,9 @@ export type BillboardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
+  reviewedBy?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   illumination?: boolean
   trafficSide?: boolean
   facingDirection?: boolean
@@ -3655,6 +4195,7 @@ export type BillboardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
 }, ExtArgs["result"]["billboard"]>
 
@@ -3680,6 +4221,9 @@ export type BillboardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
+  reviewedBy?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   illumination?: boolean
   trafficSide?: boolean
   facingDirection?: boolean
@@ -3692,6 +4236,7 @@ export type BillboardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
 }, ExtArgs["result"]["billboard"]>
 
@@ -3717,6 +4262,9 @@ export type BillboardSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
+  reviewedBy?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   illumination?: boolean
   trafficSide?: boolean
   facingDirection?: boolean
@@ -3728,7 +4276,7 @@ export type BillboardSelectScalar = {
   propertyOwnerDetails?: boolean
 }
 
-export type BillboardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "ownerId" | "billboardTypeId" | "addressId" | "name" | "slug" | "description" | "widthFt" | "heightFt" | "sizeDisplay" | "visibilityLabel" | "dailyReach" | "lifecycleStatus" | "quickStatus" | "ratingAvg" | "ratingCount" | "attributes" | "createdAt" | "updatedAt" | "deletedAt" | "illumination" | "trafficSide" | "facingDirection" | "roadType" | "peakHours" | "vehiclePedestrianMix" | "minBookingDuration" | "printingCost" | "propertyOwnerDetails", ExtArgs["result"]["billboard"]>
+export type BillboardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "ownerId" | "billboardTypeId" | "addressId" | "name" | "slug" | "description" | "widthFt" | "heightFt" | "sizeDisplay" | "visibilityLabel" | "dailyReach" | "lifecycleStatus" | "quickStatus" | "ratingAvg" | "ratingCount" | "attributes" | "createdAt" | "updatedAt" | "deletedAt" | "reviewedBy" | "reviewedAt" | "rejectionReason" | "illumination" | "trafficSide" | "facingDirection" | "roadType" | "peakHours" | "vehiclePedestrianMix" | "minBookingDuration" | "printingCost" | "propertyOwnerDetails", ExtArgs["result"]["billboard"]>
 export type BillboardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   designGuidelines?: boolean | Prisma.Billboard$designGuidelinesArgs<ExtArgs>
   media?: boolean | Prisma.Billboard$mediaArgs<ExtArgs>
@@ -3737,6 +4285,7 @@ export type BillboardInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
   bookingItems?: boolean | Prisma.Billboard$bookingItemsArgs<ExtArgs>
   reviews?: boolean | Prisma.Billboard$reviewsArgs<ExtArgs>
@@ -3747,12 +4296,14 @@ export type BillboardIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
 }
 export type BillboardIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   address?: boolean | Prisma.AddressDefaultArgs<ExtArgs>
   billboardType?: boolean | Prisma.BillboardTypeDefaultArgs<ExtArgs>
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  reviewer?: boolean | Prisma.Billboard$reviewerArgs<ExtArgs>
   tenant?: boolean | Prisma.Billboard$tenantArgs<ExtArgs>
 }
 
@@ -3766,6 +4317,7 @@ export type $BillboardPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     address: Prisma.$AddressPayload<ExtArgs>
     billboardType: Prisma.$BillboardTypePayload<ExtArgs>
     owner: Prisma.$UserPayload<ExtArgs>
+    reviewer: Prisma.$UserPayload<ExtArgs> | null
     tenant: Prisma.$TenantPayload<ExtArgs> | null
     bookingItems: Prisma.$BookingItemPayload<ExtArgs>[]
     reviews: Prisma.$ReviewPayload<ExtArgs>[]
@@ -3793,6 +4345,9 @@ export type $BillboardPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    rejectionReason: string | null
     illumination: boolean
     trafficSide: string | null
     facingDirection: string | null
@@ -4203,6 +4758,7 @@ export interface Prisma__BillboardClient<T, Null = never, ExtArgs extends runtim
   address<T extends Prisma.AddressDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AddressDefaultArgs<ExtArgs>>): Prisma.Prisma__AddressClient<runtime.Types.Result.GetResult<Prisma.$AddressPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   billboardType<T extends Prisma.BillboardTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillboardTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__BillboardTypeClient<runtime.Types.Result.GetResult<Prisma.$BillboardTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  reviewer<T extends Prisma.Billboard$reviewerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Billboard$reviewerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tenant<T extends Prisma.Billboard$tenantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Billboard$tenantArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bookingItems<T extends Prisma.Billboard$bookingItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Billboard$bookingItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.Billboard$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Billboard$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4257,6 +4813,9 @@ export interface BillboardFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Billboard", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Billboard", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Billboard", 'DateTime'>
+  readonly reviewedBy: Prisma.FieldRef<"Billboard", 'String'>
+  readonly reviewedAt: Prisma.FieldRef<"Billboard", 'DateTime'>
+  readonly rejectionReason: Prisma.FieldRef<"Billboard", 'String'>
   readonly illumination: Prisma.FieldRef<"Billboard", 'Boolean'>
   readonly trafficSide: Prisma.FieldRef<"Billboard", 'String'>
   readonly facingDirection: Prisma.FieldRef<"Billboard", 'String'>
@@ -4755,6 +5314,25 @@ export type Billboard$billboardTagsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.BillboardTagScalarFieldEnum | Prisma.BillboardTagScalarFieldEnum[]
+}
+
+/**
+ * Billboard.reviewer
+ */
+export type Billboard$reviewerArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**
