@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 
-import AdminOverview from "@/components/admin/AdminOverview";
-import { TopNav } from "@/components/app/TopNav";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { AdminGate } from "@/components/admin/AdminGate";
+import { AdminTopNav } from "@/components/admin/AdminTopNav";
 
 export const metadata: Metadata = {
-  title: "Admin | BillboardRent",
-  description: "BillboardKart administrator workspace.",
+  title: "Admin Dashboard | BillboardRent",
+  description: "BillboardKart administrator marketplace health overview.",
 };
 
 export default function AdminPage() {
   return (
     <main className="min-h-screen bg-background">
-      <TopNav />
-      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10 lg:py-12">
-        <AdminOverview />
+      <AdminTopNav />
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <AdminGate>
+          <AdminDashboard />
+        </AdminGate>
       </div>
     </main>
   );

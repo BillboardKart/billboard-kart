@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useUserStore } from "@/stores/user-store";
 
-export default function AdminOverview() {
+/**
+ * Admin gate shared by every /admin/* page. Behaviour and copy carried
+ * over verbatim from the former AdminOverview landing component.
+ */
+export function AdminGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = useUserStore((state) => state.user);
   const isLoading = useUserStore((state) => state.isLoading);
@@ -45,33 +49,5 @@ export default function AdminOverview() {
     );
   }
 
-  return (
-    <div className="space-y-8">
-      <Card className="rounded-3xl border-border p-8 shadow-none">
-        <Badge variant="secondary">Admin</Badge>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight">
-          Welcome, {user.fullName ?? "Admin"}
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          Signed in as {user.email} · role: {user.primaryRole} · status:{" "}
-          {user.status}
-        </p>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
-          There is no admin console in this app yet — this page is the admin
-          landing page. API-side authorization already understands the{" "}
-          <code>admin</code> role (accounts must have{" "}
-          <code>primaryRole = admin</code> and <code>status = active</code>),
-          so admin-gated endpoints will work with this session.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="rounded-sm">
-            <Link href="/browse">Browse billboards</Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-sm">
-            <Link href="/account">My account</Link>
-          </Button>
-        </div>
-      </Card>
-    </div>
-  );
+  return <>{children}</>;
 }
