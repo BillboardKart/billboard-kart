@@ -26,6 +26,14 @@ export interface BillboardApiListResponse {
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
   billboardType: {
     id: string;
     name: string;
@@ -48,6 +56,12 @@ export interface BillboardApiListResponse {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  bookings: Array<{
+    id: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 }
 
 export interface PaginationMeta {
@@ -91,8 +105,20 @@ function cleanSize(sizeDisplay: string | null): string {
 export function apiBillboardToBillboard(
   item: BillboardApiListResponse,
 ): Billboard {
-  const primaryMedia =
-    item.media.find((m) => m.isPrimary) ?? item.media[0] ?? null;
+  const sortedMedia = [...(item.media ?? [])]
+    .filter((m) => m.fileUrl?.trim())
+    .sort(
+      (a, b) =>
+        Number(b.isPrimary ?? false) - Number(a.isPrimary ?? false) ||
+        (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+    );
+  const images = sortedMedia.map((m) => ({
+    id: m.id,
+    url: m.fileUrl,
+    isPrimary: m.isPrimary,
+    sortOrder: m.sortOrder,
+  }));
+  const primaryMedia = images[0] ?? null;
   const monthlyPrice = Number(item.pricing[0]?.pricePerMonth ?? 0) || 0;
   const weeklyPrice = Math.round((monthlyPrice * 12) / 52);
   const address = item.address?.landmark?.trim();
@@ -111,14 +137,27 @@ export function apiBillboardToBillboard(
     type: item.billboardType?.name ?? "",
     monthlyPrice,
     weeklyPrice,
-    visibility: tags[0] ?? item.billboardType?.category?.name ?? "",
+    visibility:
+      item.visibilityLabel?.trim() ||
+      tags[0] ||
+      item.billboardType?.category?.name ||
+      "",
+    visibilityLabel: item.visibilityLabel ?? null,
+    designGuidelines: item.designGuidelines ?? null,
     rating: Number(item.ratingAvg ?? 0),
     reviews: item.ratingCount ?? 0,
     dailyReach: item.dailyReach ?? 0,
-    image: primaryMedia?.fileUrl ?? "",
+    image: primaryMedia?.url ?? "",
+    images,
     lat: item.address?.lat ?? 0,
     lng: item.address?.lng ?? 0,
     tags,
+    bookings: (item.bookings ?? []).map((b) => ({
+      id: b.id,
+      startDate: b.startDate,
+      endDate: b.endDate,
+      status: b.status,
+    })),
   };
 }
 
@@ -170,7 +209,7 @@ export async function fetchBillboardsPage(
   };
 }
 
-interface SingleBillboardResponse {
+export interface SingleBillboardResponse {
   success: boolean;
   data?: BillboardApiListResponse;
 }

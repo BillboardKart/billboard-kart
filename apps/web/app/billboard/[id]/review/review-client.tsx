@@ -9,6 +9,7 @@ import { TopNav } from "@/components/app/TopNav";
 import { useResolveBillboards } from "@/lib/use-resolve-billboards";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/utils";
+import { createOrder } from "@/lib/advertiser-api";
 
 // const STEPS = [
 //   { label: "Select Billboards" },
@@ -52,13 +53,43 @@ export default function ReviewClient() {
 
   const [confirming, setConfirming] = useState(false);
   const [selectedCard, setSelectedCard] = useState<"visa" | "new">("visa");
+  const [error, setError] = useState<string | null>(null);
 
-  const confirm = () => {
+  const confirm = async () => {
     setConfirming(true);
-    setTimeout(() => {
+    setError(null);
+
+    try {
+      // Validate dates from selection
+      const startDate = items[0]?.startDate;
+      const endDate = items[0]?.endDate;
+
+      if (!startDate || !endDate) {
+        throw new Error("Please select rental dates before confirming");
+      }
+
+      // Create order (treats as successful activation without payment)
+      await createOrder({
+        items: billboards.map((b) => ({
+          billboardId: b.id,
+          startDate,
+          endDate,
+          rateType: "weekly" as const,
+          unitPrice: b.weeklyPrice,
+        })),
+        currencyCode: "INR",
+      });
+
+      // Clear selection and redirect to rentals
       selection.clear();
-      router.push("/browse"); // Replaced TanStack navigate with Next.js router.push
-    }, 900);
+      router.push("/rentals");
+    } catch (err) {
+      console.error("Booking failed:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to complete booking",
+      );
+      setConfirming(false);
+    }
   };
 
   return (
@@ -109,7 +140,7 @@ export default function ReviewClient() {
                     </div>
                   </div>
                   <div className="text-sm font-semibold">
-                    ${b.weeklyPrice.toLocaleString()}
+                    ₹{b.weeklyPrice.toLocaleString("en-IN")}
                   </div>
                 </div>
               ))}
@@ -118,27 +149,31 @@ export default function ReviewClient() {
             <div className="mt-4 flex items-center justify-between rounded-2xl bg-card p-3">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
-                Mar 15 – Apr 14, 2025
+                {items[0]?.startDate && items[0]?.endDate
+                  ? `${new Date(items[0].startDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${new Date(items[0].endDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+                  : "Dates not selected"}
               </div>
               <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium">
-                30 days
+                {items[0]?.startDate && items[0]?.endDate
+                  ? `${Math.ceil((new Date(items[0].endDate).getTime() - new Date(items[0].startDate).getTime()) / (1000 * 60 * 60 * 24))} days`
+                  : "N/A"}
               </span>
             </div>
 
             <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="font-medium">${subtotal.toLocaleString()}.00</dd>
+                <dd className="font-medium">₹{subtotal.toLocaleString("en-IN")}.00</dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Tax (8.5%)</dt>
-                <dd className="font-medium">${tax.toFixed(2)}</dd>
+                <dd className="font-medium">₹{tax.toFixed(2)}</dd>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <dt className="text-base font-bold">Total</dt>
                 <dd className="text-2xl font-bold text-red-600">
-                  $
-                  {total.toLocaleString(undefined, {
+                  ₹
+                  {total.toLocaleString("en-IN", {
                     minimumFractionDigits: 2,
                   })}
                 </dd>
@@ -256,6 +291,9 @@ export default function ReviewClient() {
             <Shield className="h-4 w-4" />
             {confirming ? "Activating..." : "Confirm & Activate Contract"}
           </Button>
+          {error && (
+            <p className="mt-3 text-center text-xs text-destructive">{error}</p>
+          )}
           <p className="mt-3 text-center text-xs text-muted-foreground">
             You will receive a confirmation email once processed
           </p>

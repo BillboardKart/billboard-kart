@@ -8,6 +8,8 @@ export default function LocationFields({
   form,
   updateField,
   errors,
+  mapCenterLat = null,
+  mapCenterLng = null,
 }: {
   form: BillboardFormState;
   updateField: <K extends keyof BillboardFormState>(
@@ -15,6 +17,8 @@ export default function LocationFields({
     value: BillboardFormState[K],
   ) => void;
   errors: Record<string, string>;
+  mapCenterLat?: number | null;
+  mapCenterLng?: number | null;
 }) {
   return (
     <>
@@ -86,8 +90,8 @@ export default function LocationFields({
 
       <Field label="Pin location on map">
         <MapView
-          latitude={parseFloat(form.latitude) || 19.076}
-          longitude={parseFloat(form.longitude) || 72.8777}
+          latitude={parseFloat(form.latitude) || mapCenterLat || 19.076}
+          longitude={parseFloat(form.longitude) || mapCenterLng || 72.8777}
           onLocationChange={(lat, lng) => {
             updateField("latitude", lat.toFixed(4));
             updateField("longitude", lng.toFixed(4));

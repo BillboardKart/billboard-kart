@@ -5,7 +5,11 @@ import { userRoutes } from "@/src/modules/auth/user.routes";
 import { cityRoutes } from "@/src/modules/city/city.routes";
 import { billboardRoutes } from "@/src/modules/billboard/billboard.routes";
 import { billboardPublicRoutes } from "@/src/modules/billboard/billboard.routes";
+import { advertiserRoutes } from "@/src/modules/advertiser/advertiser.routes";
 import { healthRoutes } from "@/src/modules/health/health.routes";
+import { ordersRoutes } from "@/src/modules/orders/orders.routes";
+import { adminRoutes } from "@/src/modules/admin/admin.routes";
+import { notificationRoutes } from "@/src/modules/notification/notification.routes";
 
 const required = [
   "PORT",
@@ -81,7 +85,11 @@ const app = new Elysia({ prefix: "/api/v1" })
   .use(cityRoutes)
   .use(billboardRoutes)
   .use(billboardPublicRoutes)
+  .use(advertiserRoutes)
+  .use(ordersRoutes)
   .use(healthRoutes)
+  .use(adminRoutes)
+  .use(notificationRoutes)
 
   .listen(process.env.PORT ?? 3001);
 

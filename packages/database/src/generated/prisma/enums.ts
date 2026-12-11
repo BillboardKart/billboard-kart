@@ -33,6 +33,7 @@ export type UserRoleCode = (typeof UserRoleCode)[keyof typeof UserRoleCode]
 export const BillboardLifecycleStatus = {
   draft: 'draft',
   pending_review: 'pending_review',
+  rejected: 'rejected',
   active: 'active',
   inactive: 'inactive',
   suspended: 'suspended',

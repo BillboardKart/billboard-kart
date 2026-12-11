@@ -115,6 +115,14 @@ export type BillboardListItem = {
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
   billboardType: { id: string; name: string; code: string; category: { name: string } };
   address: {
     neighborhood: string | null;
@@ -132,6 +140,12 @@ export type BillboardListItem = {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  /** Booking windows that block inventory for this billboard. */
+  bookings: Array<{
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 };
 
 /** Shape of a billboard item in the listing response. */

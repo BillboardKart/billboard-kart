@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 import { useUserStore } from "@/stores/user-store";
 import {
   DropdownMenu,
@@ -12,28 +14,18 @@ import { handleSignOut } from "@/lib/google-oauth/login";
 import { cn } from "@/lib/utils";
 import {
   Bell,
-  FileText,
   LogOut,
-  MapPin,
   Search,
   SlidersHorizontal,
-  Upload,
   User,
-  ComputerIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getNavigationItems } from "@/lib/navigation";
+import { markInAppNavigation } from "@/lib/in-app-navigation";
 
 import { useRouter } from "next/navigation";
-
-const items = [
-  { to: "/browse", label: "Browse", icon: MapPin },
-  { to: "/rentals", label: "My Rentals", icon: FileText },
-  { to: "/owner/my-inventory", label: "My Inventory", icon: ComputerIcon },
-  { to: "/upload", label: "Upload", icon: Upload },
-  { to: "/account", label: "Account", icon: User },
-] as const;
 
 export function TopNav() {
   const pathname = usePathname();
@@ -41,6 +33,19 @@ export function TopNav() {
 
   // Inside TopNav()
   const user = useUserStore((state) => state.user);
+  const isLoading = useUserStore((state) => state.isLoading);
+  const items = getNavigationItems(
+    isLoading ? null : (user?.primaryRole ?? null),
+  );
+
+  // Record that this tab has entered the app via its chrome. Pages must
+  // read this before effects run (e.g. detail page's first render) so a
+  // direct landing on that same page doesn't count as in-app navigation.
+  useEffect(() => {
+    // typeof guard: a stale Turbopack bundle missing this export must
+    // degrade to "no marker" instead of crashing every page with TopNav.
+    if (typeof markInAppNavigation === "function") markInAppNavigation();
+  }, []);
 
   const avatar =
     user?.avatarUrl ||
@@ -57,9 +62,13 @@ export function TopNav() {
     <header className="sticky top-0 z-40 mt-2 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-350 items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 lg:px-10">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-red-600 text-primary-foreground shadow-sm">
-            <MapPin className="h-5 w-5" strokeWidth={2.4} />
-          </span>
+          <Image
+            src="/logo.svg"
+            alt="BillboardKart Logo"
+            width={36}
+            height={36}
+            className="h-9 w-9"
+          />
           <span className="text-[17px] font-semibold tracking-tight">
             BillboardKart
           </span>

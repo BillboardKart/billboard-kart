@@ -1,11 +1,18 @@
 // api/src/modules/billboard/billboard.routes.ts
 import { Elysia, t } from "elysia";
-import { authPlugin } from "@/src/plugins/auth.plugin";
+import {
+  authPlugin,
+  authorizeBusinessOperation,
+} from "@/src/plugins/auth.plugin";
 import {
   BillboardService,
   ValidationError,
   NotFoundError,
 } from "@/src/modules/billboard/billboard.service";
+import {
+  StorageError,
+  StorageValidationError,
+} from "@/src/lib/storage";
 
 /**
  * Public listing endpoints — no auth overhead.
@@ -13,6 +20,9 @@ import {
  * GET /api/v1/billboards/:idOrSlug (uuid or slug)
  */
 export const billboardPublicRoutes = new Elysia({ prefix: "/billboards" })
+  .get("/types", async () => {
+    return await BillboardService.getBillboardTypes();
+  })
   .get(
     "/",
     async ({ query }) => {
@@ -69,12 +79,34 @@ export const billboardPublicRoutes = new Elysia({ prefix: "/billboards" })
  */
 export const billboardRoutes = new Elysia({ prefix: "/billboards" })
   .use(authPlugin)
+  .get("/mine", async ({ authUser, token, set }) => {
+    const authorization = await authorizeBusinessOperation(
+      authUser,
+      token,
+      "owner",
+    );
+    if (!authorization.allowed) {
+      set.status = authorization.status;
+      return { success: false, error: authorization.error };
+    }
+    return await BillboardService.listOwnerBillboards(authorization.authUser.id);
+  })
   .post(
     "/",
     async ({ authUser, token, request, set }) => {
-      if (!authUser || !token) {
-        set.status = 401;
-        return { success: false, error: "Authentication required" };
+      // Owners submit for review; admins may also create via /admin/upload
+      // (their submissions enter the same pending_review queue).
+      const ownerAuthorization = await authorizeBusinessOperation(
+        authUser,
+        token,
+        "owner",
+      );
+      const authorization = ownerAuthorization.allowed
+        ? ownerAuthorization
+        : await authorizeBusinessOperation(authUser, token, "admin");
+      if (!authorization.allowed) {
+        set.status = authorization.status;
+        return { success: false, error: authorization.error };
       }
 
       // Parse FormData
@@ -148,12 +180,19 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
           error: "At least 3 photos are required",
         };
       }
+      if (photos.length > 10) {
+        set.status = 400;
+        return {
+          success: false,
+          error: "At most 10 photos are allowed",
+        };
+      }
 
       // Create billboard
       try {
         const result = await BillboardService.createBillboard(
-          authUser,
-          token,
+          authorization.authUser,
+          authorization.token,
           body,
           photos,
           {
@@ -178,6 +217,14 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
         }
         if (error instanceof NotFoundError) {
           set.status = 404;
+          return { success: false, error: error.message };
+        }
+        if (error instanceof StorageValidationError) {
+          set.status = 400;
+          return { success: false, error: error.message };
+        }
+        if (error instanceof StorageError) {
+          set.status = 502;
           return { success: false, error: error.message };
         }
         throw error; // Let global error handler deal with unexpected errors

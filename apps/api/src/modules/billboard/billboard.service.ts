@@ -4,6 +4,7 @@ import {
   Prisma,
   BillboardLifecycleStatus,
   BillboardQuickStatus,
+  BookingStatus,
   DocumentStatus,
   MediaFileType,
 } from "@repo/database";
@@ -57,12 +58,83 @@ function parseBool(value: string | undefined, fallback: boolean): boolean {
   return value.toLowerCase() === "true";
 }
 
+function toValidCoord(
+  lat: number,
+  lng: number,
+): { lat: number; lng: number } | null {
+  return Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+    ? { lat, lng }
+    : null;
+}
+
+/**
+ * Extracts coordinates from a Google Maps URL. Supports the common formats:
+ *  - place URLs with data params: ...!3d<lat>!4d<lng>...
+ *  - viewport center: .../@<lat>,<lng>,<zoom>...
+ *  - coordinate query params: ?q=<lat>,<lng> / ?ll=<lat>,<lng> / ?query=<lat>,<lng>
+ * Short links (goo.gl/maps, maps.app.goo.gl) cannot be resolved without a
+ * redirect, so they return null and the city-centroid fallback applies.
+ */
+function parseMapsLinkCoords(
+  mapsLink: string | undefined,
+): { lat: number; lng: number } | null {
+  const raw = mapsLink?.trim();
+  if (!raw) return null;
+
+  let url: URL | null = null;
+  try {
+    url = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+  } catch {
+    url = null;
+  }
+
+  // !3d<lat>!4d<lng> — exact place coordinates in Maps data params
+  const dataMatch = raw.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  if (dataMatch) {
+    const coord = toValidCoord(
+      Number.parseFloat(dataMatch[1] ?? ""),
+      Number.parseFloat(dataMatch[2] ?? ""),
+    );
+    if (coord) return coord;
+  }
+
+  // ?q= / ?ll= / ?query= / ?destination= carrying "lat,lng"
+  if (url) {
+    for (const key of ["q", "ll", "query", "destination"]) {
+      const value = url.searchParams.get(key);
+      if (!value) continue;
+      const coordMatch = value.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+      if (!coordMatch) continue;
+      const coord = toValidCoord(
+        Number.parseFloat(coordMatch[1] ?? ""),
+        Number.parseFloat(coordMatch[2] ?? ""),
+      );
+      if (coord) return coord;
+    }
+  }
+
+  // @<lat>,<lng> — viewport center present in most place URLs
+  const atMatch = raw.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+  if (atMatch) {
+    return toValidCoord(
+      Number.parseFloat(atMatch[1] ?? ""),
+      Number.parseFloat(atMatch[2] ?? ""),
+    );
+  }
+
+  return null;
+}
+
 // Validation
 
 interface ValidationResult {
   valid: true;
   billboardName: string;
-  billboardTypeId: string;
   cityId: string;
   area: string;
   landmark: string;
@@ -90,10 +162,28 @@ function validate(body: CreateBillboardRequest): ValidationResult {
   const width = parseDecimal(body.widthFt);
   const height = parseDecimal(body.heightFt);
   const monthlyRate = parseDecimal(body.monthlyRate);
+  const latitude = body.latitude?.trim()
+    ? Number.parseFloat(body.latitude)
+    : Number.NaN;
+  const longitude = body.longitude?.trim()
+    ? Number.parseFloat(body.longitude)
+    : Number.NaN;
 
   if (!width) errors.widthFt = "Required and must be a valid number";
   if (!height) errors.heightFt = "Required and must be a valid number";
   if (!monthlyRate) errors.monthlyRate = "Required and must be a valid number";
+  if (
+    body.latitude?.trim() &&
+    (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)
+  ) {
+    errors.latitude = "Enter a valid latitude.";
+  }
+  if (
+    body.longitude?.trim() &&
+    (!Number.isFinite(longitude) || longitude < -180 || longitude > 180)
+  ) {
+    errors.longitude = "Enter a valid longitude.";
+  }
 
   if (Object.keys(errors).length > 0) {
     throw new ValidationError(errors);
@@ -102,15 +192,14 @@ function validate(body: CreateBillboardRequest): ValidationResult {
   return {
     valid: true,
     billboardName: body.billboardName.trim(),
-    billboardTypeId: "", // resolved later
     cityId: body.cityId.trim(),
     area: body.area.trim(),
     landmark: body.landmark.trim(),
     widthFt: width!,
     heightFt: height!,
     monthlyRate: monthlyRate!,
-    latitude: Number.parseFloat(body.latitude || "19.0760") || 19.076,
-    longitude: Number.parseFloat(body.longitude || "72.8777") || 72.8777,
+    latitude,
+    longitude,
     illumination: parseBool(body.illumination, false),
     isAvailable: parseBool(body.isAvailable, true),
     minBookingDuration: body.minBookingDuration?.trim() || "1 month",
@@ -137,7 +226,7 @@ export class NotFoundError extends Error {
 
 // Service
 
-const billboardListSelect = {
+export const billboardListSelect = {
   id: true,
   slug: true,
   name: true,
@@ -152,6 +241,7 @@ const billboardListSelect = {
   ratingAvg: true,
   ratingCount: true,
   minBookingDuration: true,
+  visibilityLabel: true,
   createdAt: true,
   billboardType: {
     select: {
@@ -183,8 +273,35 @@ const billboardListSelect = {
     where: { effectiveTo: null },
     select: { pricePerMonth: true, currencyCode: true },
   },
+  bookingItems: {
+    where: {
+      status: {
+        in: [
+          BookingStatus.pending_payment,
+          BookingStatus.pending_owner_approval,
+          BookingStatus.confirmed,
+          BookingStatus.live,
+        ],
+      },
+    },
+    select: {
+      startDate: true,
+      endDate: true,
+      status: true,
+    },
+    orderBy: { startDate: "asc" },
+  },
   billboardTags: {
     select: { tag: { select: { slug: true, label: true } } },
+  },
+  designGuidelines: {
+    select: {
+      resolution: true,
+      aspectRatio: true,
+      maxFileSizeMb: true,
+      allowedFileTypes: true,
+      notes: true,
+    },
   },
 } satisfies Prisma.BillboardSelect;
 
@@ -192,7 +309,7 @@ type BillboardRow = Prisma.BillboardGetPayload<{
   select: typeof billboardListSelect;
 }>;
 
-function mapBillboardListItem(item: BillboardRow): BillboardListItem {
+export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
   return {
     id: item.id,
     slug: item.slug,
@@ -208,6 +325,16 @@ function mapBillboardListItem(item: BillboardRow): BillboardListItem {
     ratingAvg: item.ratingAvg,
     ratingCount: item.ratingCount,
     minBookingDuration: item.minBookingDuration,
+    visibilityLabel: item.visibilityLabel,
+    designGuidelines: item.designGuidelines
+      ? {
+          resolution: item.designGuidelines.resolution,
+          aspectRatio: item.designGuidelines.aspectRatio,
+          maxFileSizeMb: item.designGuidelines.maxFileSizeMb,
+          allowedFileTypes: item.designGuidelines.allowedFileTypes,
+          notes: item.designGuidelines.notes,
+        }
+      : null,
     billboardType: {
       id: item.billboardType.id,
       name: item.billboardType.name,
@@ -235,6 +362,11 @@ function mapBillboardListItem(item: BillboardRow): BillboardListItem {
       currencyCode: p.currencyCode,
     })),
     tags: item.billboardTags.map((entry) => entry.tag),
+    bookings: item.bookingItems.map((b) => ({
+      startDate: b.startDate.toISOString(),
+      endDate: b.endDate.toISOString(),
+      status: b.status,
+    })),
     createdAt: item.createdAt.toISOString(),
   };
 }
@@ -243,6 +375,14 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export class BillboardService {
+  static async getBillboardTypes() {
+    return prisma.billboardType.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, code: true },
+      orderBy: { name: "asc" },
+    });
+  }
+
   /**
    * Creates a complete billboard listing in a single transaction.
    *
@@ -284,19 +424,64 @@ export class BillboardService {
       );
     }
 
+    const cityRows = await prisma.$queryRaw<
+      Array<{ id: string; latitude: number | null; longitude: number | null }>
+    >`
+      SELECT
+        id::text AS id,
+        ST_Y(centroid::geometry) AS latitude,
+        ST_X(centroid::geometry) AS longitude
+      FROM cities
+      WHERE id = ${v.cityId}::uuid
+        AND country_code = 'IN'
+        AND lower(name) IN ('pune', 'mumbai', 'bombay')
+      LIMIT 1;
+    `;
+    const city = cityRows[0];
+    if (!city) {
+      throw new ValidationError({ cityId: "Choose Pune or Bombay." });
+    }
+    // When the owner did not pin an exact location, prefer the coordinates
+    // embedded in the Google Maps link they provided over the city centroid.
+    const linkCoords = parseMapsLinkCoords(body.mapsLink);
+    if (linkCoords) {
+      if (!Number.isFinite(v.latitude)) v.latitude = linkCoords.lat;
+      if (!Number.isFinite(v.longitude)) v.longitude = linkCoords.lng;
+    }
+
+    if (!Number.isFinite(v.latitude)) {
+      if (city.latitude === null) {
+        throw new ValidationError({
+          latitude: "Pin the billboard location on the map.",
+        });
+      }
+      v.latitude = city.latitude;
+    }
+    if (!Number.isFinite(v.longitude)) {
+      if (city.longitude === null) {
+        throw new ValidationError({
+          longitude: "Pin the billboard location on the map.",
+        });
+      }
+      v.longitude = city.longitude;
+    }
+
+    // Allocate the id before storage uploads so files can use their final owner path.
+    const billboardId = crypto.randomUUID();
+
     // Upload photos to storage (before transaction — external I/O)
-    const photoUrls: Array<{ url: string; originalName: string }> = [];
+    const photoUploads: Array<{ url: string; path: string }> = [];
 
     try {
       for (const photo of photos) {
-        const url = await uploadBillboardPhoto(token, "pending", photo);
-        photoUrls.push({ url, originalName: photo.name });
+        const uploaded = await uploadBillboardPhoto(token, billboardId, photo);
+        photoUploads.push(uploaded);
       }
     } catch (error) {
       // If any photo upload fails, clean up already-uploaded ones
       await deleteStorageFiles(
         token,
-        photoUrls.map((p) => p.url),
+        photoUploads.map((p) => p.path),
       );
       throw error;
     }
@@ -305,6 +490,7 @@ export class BillboardService {
     const docUploads: Array<{
       docType: string;
       url: string;
+      path: string;
       file: File;
     }> = [];
 
@@ -319,19 +505,19 @@ export class BillboardService {
     try {
       for (const [docType, file] of docEntries) {
         if (!file) continue;
-        const url = await uploadVerificationDoc(
+        const uploaded = await uploadVerificationDoc(
           token,
           authUser.id,
           docType,
           file,
         );
-        docUploads.push({ docType, url, file });
+        docUploads.push({ docType, ...uploaded, file });
       }
     } catch (error) {
       // Clean up all uploaded files (photos + docs)
       const allPaths = [
-        ...photoUrls.map((p) => p.url),
-        ...docUploads.map((d) => d.url),
+        ...photoUploads.map((p) => p.path),
+        ...docUploads.map((d) => d.path),
       ];
       await deleteStorageFiles(token, allPaths);
       throw error;
@@ -365,10 +551,12 @@ export class BillboardService {
 
         // Create Billboard
         const slug = `${slugify(v.billboardName)}-${generateUniqueSuffix()}`;
-        const sizeDisplay = `${v.widthFt.toString()}×${v.heightFt.toString()} ft`;
+        // size_display is a GENERATED ALWAYS column in Postgres
+        // (width_ft || '×' || height_ft || ' ft') — do not insert it.
 
         const billboard = await tx.billboard.create({
           data: {
+            id: billboardId,
             ownerId: authUser.id,
             billboardTypeId: billboardType.id,
             addressId: address.id,
@@ -377,10 +565,11 @@ export class BillboardService {
             description: body.visibilityNotes?.trim() || null,
             widthFt: v.widthFt,
             heightFt: v.heightFt,
-            sizeDisplay,
             visibilityLabel: body.visibilityNotes?.trim() || null,
             dailyReach: v.dailyReach,
-            lifecycleStatus: BillboardLifecycleStatus.draft,
+            // New submissions enter the admin review queue; they only
+            // become advertiser-visible once an admin approves them.
+            lifecycleStatus: BillboardLifecycleStatus.pending_review,
             quickStatus: v.isAvailable
               ? BillboardQuickStatus.available
               : BillboardQuickStatus.maintenance,
@@ -397,10 +586,18 @@ export class BillboardService {
           },
         });
 
+        await tx.billboardPricing.create({
+          data: {
+            billboardId: billboard.id,
+            currencyCode: "INR",
+            pricePerMonth: v.monthlyRate,
+          },
+        });
+
         // Create BillboardMedia (batch — single query)
-        if (photoUrls.length > 0) {
+        if (photoUploads.length > 0) {
           await tx.billboardMedia.createMany({
-            data: photoUrls.map((p, i) => ({
+            data: photoUploads.map((p, i) => ({
               billboardId: billboard.id,
               fileUrl: p.url,
               fileType: MediaFileType.image,
@@ -509,12 +706,21 @@ export class BillboardService {
         }
 
         // Update User with GST / business info (if provided)
-        if (body.gstNumber || body.businessAddress) {
+        if (
+          body.gstNumber ||
+          body.businessAddress ||
+          body.contactPersonName ||
+          body.contactPhone ||
+          body.contactEmail
+        ) {
           await tx.user.update({
             where: { id: authUser.id },
             data: {
               gstNumber: body.gstNumber?.trim() || undefined,
               businessAddress: body.businessAddress?.trim() || undefined,
+              businessContactName: body.contactPersonName?.trim() || undefined,
+              businessContactPhone: body.contactPhone?.trim() || undefined,
+              businessContactEmail: body.contactEmail?.trim() || undefined,
             },
           });
         }
@@ -589,8 +795,8 @@ export class BillboardService {
     } catch (error) {
       // If transaction fails, clean up all uploaded files
       const allPaths = [
-        ...photoUrls.map((p) => p.url),
-        ...docUploads.map((d) => d.url),
+        ...photoUploads.map((p) => p.path),
+        ...docUploads.map((d) => d.path),
       ];
       await deleteStorageFiles(token, allPaths);
       throw error;
@@ -636,9 +842,11 @@ export class BillboardService {
 
     if (
       query.quickStatus &&
-      (Object.values(
-        BillboardQuickStatus as Record<string, string>,
-      ) as string[]).includes(query.quickStatus)
+      (
+        Object.values(
+          BillboardQuickStatus as Record<string, string>,
+        ) as string[]
+      ).includes(query.quickStatus)
     ) {
       where.quickStatus = query.quickStatus as BillboardQuickStatus;
     }
@@ -647,7 +855,9 @@ export class BillboardService {
       const search = query.search.trim();
       where.OR = [
         { name: { contains: search, mode: "insensitive" } },
-        { address: { neighborhood: { contains: search, mode: "insensitive" } } },
+        {
+          address: { neighborhood: { contains: search, mode: "insensitive" } },
+        },
       ];
     }
 
@@ -673,6 +883,62 @@ export class BillboardService {
         hasNext: page < totalPages,
         hasPrev: page > 1,
       },
+    };
+  }
+
+  /**
+   * Lists all billboards owned by a user for the Owner Inventory page.
+   * Unlike listBillboards, this includes every lifecycle status
+   * (draft, pending_review, active, etc.) — owners must see their
+   * full inventory, not just advertiser-visible listings.
+   */
+  static async listOwnerBillboards(ownerId: string) {
+    const items = await prisma.billboard.findMany({
+      where: { ownerId, deletedAt: null },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        lifecycleStatus: true,
+        quickStatus: true,
+        sizeDisplay: true,
+        address: {
+          select: {
+            neighborhood: true,
+            landmark: true,
+            city: { select: { name: true, stateRegion: true } },
+          },
+        },
+        media: {
+          select: { fileUrl: true, isPrimary: true, sortOrder: true },
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+          take: 1,
+        },
+        pricing: {
+          where: { effectiveTo: null },
+          select: { pricePerMonth: true, currencyCode: true },
+          take: 1,
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return {
+      success: true,
+      data: items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        slug: item.slug,
+        lifecycleStatus: item.lifecycleStatus,
+        quickStatus: item.quickStatus,
+        sizeDisplay: item.sizeDisplay,
+        city: item.address.city.name,
+        stateRegion: item.address.city.stateRegion,
+        area: item.address.neighborhood ?? item.address.landmark,
+        imageUrl: item.media[0]?.fileUrl ?? null,
+        pricePerMonth: item.pricing[0]?.pricePerMonth ?? null,
+        currencyCode: item.pricing[0]?.currencyCode ?? "INR",
+      })),
     };
   }
 

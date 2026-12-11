@@ -1,5 +1,12 @@
 export type BillboardStatus = "available" | "booked" | "maintenance";
 
+export interface BillboardImage {
+  id?: string;
+  url: string;
+  isPrimary?: boolean;
+  sortOrder?: number;
+}
+
 export interface Billboard {
   id: string;
   slug?: string;
@@ -18,10 +25,26 @@ export interface Billboard {
   reviews: number;
   dailyReach: number;
   image: string;
+  /** All owner-uploaded photos, primary first. `image` mirrors images[0]. */
+  images?: BillboardImage[];
   lat: number;
   lng: number;
   tags: string[];
-}
+  visibilityLabel?: string | null;
+  designGuidelines?: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
+  /** Booking windows that block inventory (live API only). */
+  bookings?: Array<{
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
+};
 
 const img = (seed: string, w = 800, h = 600) =>
   `https://images.unsplash.com/photo-${seed}?auto=format&fit=crop&w=${w}&h=${h}&q=80`;
