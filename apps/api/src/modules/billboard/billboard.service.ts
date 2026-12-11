@@ -226,7 +226,7 @@ export class NotFoundError extends Error {
 
 // Service
 
-const billboardListSelect = {
+export const billboardListSelect = {
   id: true,
   slug: true,
   name: true,
@@ -309,7 +309,7 @@ type BillboardRow = Prisma.BillboardGetPayload<{
   select: typeof billboardListSelect;
 }>;
 
-function mapBillboardListItem(item: BillboardRow): BillboardListItem {
+export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
   return {
     id: item.id,
     slug: item.slug,
@@ -567,7 +567,9 @@ export class BillboardService {
             heightFt: v.heightFt,
             visibilityLabel: body.visibilityNotes?.trim() || null,
             dailyReach: v.dailyReach,
-            lifecycleStatus: BillboardLifecycleStatus.active,
+            // New submissions enter the admin review queue; they only
+            // become advertiser-visible once an admin approves them.
+            lifecycleStatus: BillboardLifecycleStatus.pending_review,
             quickStatus: v.isAvailable
               ? BillboardQuickStatus.available
               : BillboardQuickStatus.maintenance,

@@ -94,11 +94,16 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
   .post(
     "/",
     async ({ authUser, token, request, set }) => {
-      const authorization = await authorizeBusinessOperation(
+      // Owners submit for review; admins may also create via /admin/upload
+      // (their submissions enter the same pending_review queue).
+      const ownerAuthorization = await authorizeBusinessOperation(
         authUser,
         token,
         "owner",
       );
+      const authorization = ownerAuthorization.allowed
+        ? ownerAuthorization
+        : await authorizeBusinessOperation(authUser, token, "admin");
       if (!authorization.allowed) {
         set.status = authorization.status;
         return { success: false, error: authorization.error };
