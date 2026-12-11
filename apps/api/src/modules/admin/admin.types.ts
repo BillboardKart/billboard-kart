@@ -83,6 +83,17 @@ export interface EditBillboardInput {
   structuralCertificateExpiry?: string;
 }
 
+/**
+ * Admin compliance checklist from the Listing Decision screen
+ * (Figma 291:828, Compliance notes card). Attested by the reviewing
+ * admin; persisted on the review AuditLog entry (internal only).
+ */
+export interface ComplianceChecklist {
+  documentsVerified?: boolean;
+  dimensionsMatch?: boolean;
+  mapPinConfirmed?: boolean;
+}
+
 export interface ReviewQueueResponse {
   tab: ReviewQueueTab;
   pendingCount: number;

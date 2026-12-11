@@ -29,6 +29,7 @@ import {
   type ReviewQueueSort,
   type ReviewQueueTab,
   type EditBillboardInput,
+  type ComplianceChecklist,
 } from "@/src/modules/admin/admin.types";
 
 /**
@@ -338,8 +339,19 @@ export class AdminReviewService {
         reviewedBy: true,
         reviewedAt: true,
         owner: {
-          select: { id: true, fullName: true, businessName: true, email: true },
+          select: {
+            id: true,
+            fullName: true,
+            businessName: true,
+            email: true,
+            phone: true,
+            businessContactPhone: true,
+            avatarUrl: true,
+            status: true,
+            emailVerifiedAt: true,
+          },
         },
+        reviewer: { select: { fullName: true } },
         verificationDocuments: {
           select: {
             id: true,
@@ -391,8 +403,22 @@ export class AdminReviewService {
       },
       rejectionReason: row.rejectionReason,
       reviewedBy: row.reviewedBy,
+      reviewedByName: row.reviewer?.fullName ?? null,
       reviewedAt: row.reviewedAt?.toISOString() ?? null,
-      owner: row.owner,
+      location: {
+        line1: row.address.line1,
+        neighborhood: row.address.neighborhood,
+        landmark: row.address.landmark,
+        latitude: row.address.lat,
+        longitude: row.address.lng,
+        mapsLink: row.address.mapsLink,
+        cityName: row.address.city.name,
+        stateRegion: row.address.city.stateRegion,
+      },
+      owner: {
+        ...row.owner,
+        emailVerifiedAt: row.owner.emailVerifiedAt?.toISOString() ?? null,
+      },
       verificationDocuments: verificationDocuments.map((doc) => ({
         ...doc,
         expiresAt: doc.expiresAt?.toISOString() ?? null,
@@ -406,6 +432,10 @@ export class AdminReviewService {
     billboardId: string,
     decision: "approved" | "rejected",
     reason?: string,
+    reviewNotes?: {
+      complianceNotes?: string;
+      checklist?: ComplianceChecklist;
+    },
   ) {
     const billboard = await prisma.billboard.findFirst({
       where: { id: billboardId, deletedAt: null },
@@ -427,6 +457,11 @@ export class AdminReviewService {
         ? BillboardLifecycleStatus.active
         : BillboardLifecycleStatus.rejected;
     const cleanReason = reason?.trim() || null;
+    // Compliance remarks are internal ("for the review team", Figma
+    // 291:828): they are written to the AuditLog only, never into the
+    // owner-facing notification body/payload.
+    const complianceNotes = reviewNotes?.complianceNotes?.trim() || null;
+    const checklist = reviewNotes?.checklist ?? null;
 
     const result = await prisma.$transaction(async (tx) => {
       const updated = await tx.billboard.update({
@@ -478,6 +513,8 @@ export class AdminReviewService {
           afterState: {
             lifecycleStatus: nextStatus,
             rejectionReason: cleanReason,
+            complianceNotes,
+            checklist,
           } as Prisma.InputJsonValue,
         },
       });

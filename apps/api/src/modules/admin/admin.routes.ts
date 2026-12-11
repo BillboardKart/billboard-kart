@@ -23,6 +23,12 @@ import type { EditBillboardInput } from "@/src/modules/admin/admin.types";
  * POST /api/v1/admin/billboards/:id/approve                — pending_review -> active (+ notification)
  * POST /api/v1/admin/billboards/:id/reject { reason? }     — pending_review -> rejected (+ notification)
  */
+const complianceChecklistSchema = t.Object({
+  documentsVerified: t.Optional(t.Boolean()),
+  dimensionsMatch: t.Optional(t.Boolean()),
+  mapPinConfirmed: t.Optional(t.Boolean()),
+});
+
 export const adminRoutes = new Elysia({ prefix: "/admin" })
   .use(authPlugin)
   .get(
@@ -232,7 +238,7 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
   )
   .post(
     "/billboards/:id/approve",
-    async ({ authUser, token, params, set }) => {
+    async ({ authUser, token, params, body, set }) => {
       const authorization = await authorizeBusinessOperation(
         authUser,
         token,
@@ -248,6 +254,11 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
           authorization.authUser.id,
           params.id,
           "approved",
+          undefined,
+          {
+            complianceNotes: body?.complianceNotes,
+            checklist: body?.checklist,
+          },
         );
         return { success: true, data };
       } catch (error) {
@@ -260,6 +271,10 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
     },
     {
       params: t.Object({ id: t.String({ format: "uuid" }) }),
+      body: t.Object({
+        complianceNotes: t.Optional(t.String({ maxLength: 2000 })),
+        checklist: t.Optional(complianceChecklistSchema),
+      }),
     },
   )
   .post(
@@ -281,6 +296,10 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
           params.id,
           "rejected",
           body?.reason,
+          {
+            complianceNotes: body?.complianceNotes,
+            checklist: body?.checklist,
+          },
         );
         return { success: true, data };
       } catch (error) {
@@ -295,6 +314,8 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
       params: t.Object({ id: t.String({ format: "uuid" }) }),
       body: t.Object({
         reason: t.Optional(t.String({ maxLength: 1000 })),
+        complianceNotes: t.Optional(t.String({ maxLength: 2000 })),
+        checklist: t.Optional(complianceChecklistSchema),
       }),
     },
   );
