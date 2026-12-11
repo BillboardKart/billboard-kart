@@ -391,27 +391,6 @@ export async function approveBillboard(
   }
 }
 
-/**
- * Request changes: the billboard stays pending_review; the owner is
- * notified with the admin's notes (audit-logged server-side).
- */
-export async function requestBillboardChanges(
-  id: string,
-  notes: string,
-  checklist?: ComplianceChecklist,
-): Promise<void> {
-  const response = await adminFetch(
-    `/admin/billboards/${id}/request-changes`,
-    {
-      method: "POST",
-      body: JSON.stringify({ notes: notes.trim(), checklist }),
-    },
-  );
-  if (!response.ok) {
-    await readError(response, "Could not request changes for this billboard.");
-  }
-}
-
 export async function rejectBillboard(
   id: string,
   reason?: string,
