@@ -15,6 +15,7 @@ export type UserStatus =
 
 export interface Rental {
   id: string;
+  billboardId: string;
   name: string;
   city: string;
   type: "Digital" | "Static" | "LED";

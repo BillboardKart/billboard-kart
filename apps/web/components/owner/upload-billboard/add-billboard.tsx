@@ -3,19 +3,7 @@
 import Link from "next/link";
 import { Check, Files, LockKeyhole, PanelsTopLeft } from "lucide-react";
 
-function BackIcon() {
-  return (
-    <svg fill="none" height="20" viewBox="0 0 20 20" width="20">
-      <path
-        d="M12.5 15L7.5 10L12.5 5"
-        stroke="#0A0A0A"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="1.66667"
-      />
-    </svg>
-  );
-}
+import { BackButton } from "@/components/app/BackButton";
 
 function CheckBadge() {
   return (
@@ -35,6 +23,8 @@ function BulkIcon() {
 
 interface UploadBillboardsSelectorProps {
   onContinue?: () => void;
+  /** Role-scoped exit target: owner -> /owner/my-inventory, admin -> /admin/my-inventory. */
+  dashboardHref?: string;
 }
 
 interface CardProps {
@@ -94,20 +84,18 @@ function OptionCard({
 
 export default function UploadBillboardsSelector({
   onContinue,
+  dashboardHref = "/owner/my-inventory",
 }: UploadBillboardsSelectorProps) {
   return (
     <div className="flex min-h-screen w-full flex-col items-center bg-white px-6 pt-8 pb-24 sm:px-12 sm:pt-12 sm:pb-32">
       <div className="flex w-200 max-w-full flex-col gap-8">
         {/* Header */}
         <div className="flex w-full items-center justify-between">
-          <button
-            type="button"
-            className="flex size-10 items-center justify-center rounded-full hover:bg-[#f5f5f5] cursor-pointer disabled:pointer-events-none"
-          >
-            <Link href={"/owner/my-inventory"}>
-              <BackIcon />
-            </Link>
-          </button>
+          <BackButton
+            fallback={dashboardHref}
+            label="Back to dashboard"
+            className="size-10"
+          />
           <h1 className="text-[20px] leading-7 text-[#0a0a0a]">
             Add Billboard
           </h1>
@@ -158,7 +146,7 @@ export default function UploadBillboardsSelector({
           >
             Continue
           </button>
-          <Link href={"/owner/my-inventory"}>
+          <Link href={dashboardHref}>
             <button
               type="button"
               className="text-[14px] leading-5 text-[#737373] hover:text-[#0a0a0a] cursor-pointer disabled:pointer-events-none"

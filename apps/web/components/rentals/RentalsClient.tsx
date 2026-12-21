@@ -67,26 +67,31 @@ export function RentalsClient() {
     try {
       setIsLoading(true);
       const orders = await fetchMyRentals();
-      
+
       // Transform orders to rental format
       const transformedRentals: Rental[] = orders.flatMap((order: any) =>
         order.bookingItems.map((item: any) => ({
           id: item.id,
+          billboardId: item.billboard.id,
           name: item.billboard.name,
           city: "Location", // Will need to fetch from address relation
           type: item.billboard.type?.code || "Digital",
           size: "Standard",
           status: item.status === "confirmed" ? "Live" : "Pending",
-          ends: new Date(item.endDate).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          ends: new Date(item.endDate).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }),
           spend: `₹${item.lineSubtotal.toLocaleString()}`,
           reach: "N/A",
           artwork: "Approved",
-          image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=240&h=240&q=80",
-        }))
+          image:
+            "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=240&h=240&q=80",
+        })),
       );
 
       setRentals(transformedRentals);
-      
+
       // Update overview stats
       if (OVERVIEW[0]) {
         OVERVIEW[0].value = transformedRentals.length.toString();
@@ -150,9 +155,19 @@ export function RentalsClient() {
 
                 <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
                   {[
-                    { label: "Live", value: rentals.filter(r => r.status === "Live").length.toString() },
+                    {
+                      label: "Live",
+                      value: rentals
+                        .filter((r) => r.status === "Live")
+                        .length.toString(),
+                    },
                     { label: "Ending soon", value: "0" },
-                    { label: "Pending", value: rentals.filter(r => r.status === "Pending").length.toString() },
+                    {
+                      label: "Pending",
+                      value: rentals
+                        .filter((r) => r.status === "Pending")
+                        .length.toString(),
+                    },
                   ].map((s) => (
                     <div
                       key={s.label}
@@ -285,8 +300,8 @@ export function RentalsClient() {
                   Rental health at a glance
                 </h3>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Track active inventory, upcoming deadlines, and the next actions
-                  that need your attention.
+                  Track active inventory, upcoming deadlines, and the next
+                  actions that need your attention.
                 </p>
 
                 <div className="mt-5 flex flex-col gap-3">

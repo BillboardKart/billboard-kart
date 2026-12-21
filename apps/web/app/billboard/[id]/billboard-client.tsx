@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   ChevronRight,
@@ -17,12 +16,17 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  parseMinBookingDays,
+  proratedSubtotal,
+  rentalDays,
+} from "@repo/pricing";
 
 import { TopNav } from "@/components/app/TopNav";
 import { BillboardGallery } from "@/components/billboard/BillboardGallery";
 import { Button } from "@/components/ui/button";
 import type { Billboard } from "@/lib/billboards";
-import { hasInAppNavigation } from "@/lib/in-app-navigation";
+import { BackButton } from "@/components/app/BackButton";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/utils";
 
@@ -62,23 +66,13 @@ export default function BillboardClient({
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [viewMonth, setViewMonth] = useState(new Date());
   const [rangeError, setRangeError] = useState<string | null>(null);
-  // Captured on first render, before TopNav's mount effect marks this tab —
-  // so a direct/external landing reads false and falls back to /browse,
-  // while Browse -> detail (soft nav) reads true and can safely go back.
-  const [canGoBack] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      // typeof guard: a stale Turbopack bundle missing this export must
-      // fall back to /browse instead of crashing the detail page.
-      typeof hasInAppNavigation === "function" &&
-      hasInAppNavigation(),
-  );
-
+  const minBookingDays = parseMinBookingDays(billboard.minBookingDuration);
   const daysSelected =
+    startDate && endDate ? rentalDays(startDate, endDate) : 0;
+  const total =
     startDate && endDate
-      ? Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / 86400000))
+      ? proratedSubtotal(billboard.weeklyPrice, daysSelected)
       : 0;
-  const total = startDate && endDate ? Math.round((billboard.weeklyPrice / 7) * daysSelected) : 0;
 
   const dg = billboard.designGuidelines;
   const guidelines = [
@@ -97,7 +91,13 @@ export default function BillboardClient({
 
   const today = startOfDay(new Date());
 
-  const toISO = (date: Date) => startOfDay(date).toISOString();
+  // Date-only (YYYY-MM-DD) in local time — toISOString() would shift
+  // the calendar day backwards for positive UTC offsets.
+  const toISO = (date: Date) => {
+    const d = startOfDay(date);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
 
   const isBooked = (date: Date) => {
     const d = startOfDay(date);
@@ -120,21 +120,29 @@ export default function BillboardClient({
     if (start < today || end < today) {
       return "You cannot select past dates.";
     }
+    if (billboard.status === "maintenance") {
+      return "This billboard is currently under maintenance and cannot be booked.";
+    }
+    if (minBookingDays !== null && rentalDays(start, end) < minBookingDays) {
+      return `Minimum booking duration is ${billboard.minBookingDuration} (${minBookingDays} days).`;
+    }
     if (rangeOverlapsBooking(start, end)) {
       return "These dates overlap an existing booking. Please choose different dates.";
     }
     return null;
   };
 
-  const addToSelection = () => {
+  const addToSelection = (): boolean => {
     if (!startDate || !endDate) {
-      setRangeError("Please choose a start and end date before adding to selection.");
-      return;
+      setRangeError(
+        "Please choose a start and end date before adding to selection.",
+      );
+      return false;
     }
     const error = validateRange(startDate, endDate);
     if (error) {
       setRangeError(error);
-      return;
+      return false;
     }
     setRangeError(null);
     selection.add({
@@ -142,16 +150,12 @@ export default function BillboardClient({
       startDate: toISO(startDate),
       endDate: toISO(endDate),
     });
+    return true;
   };
 
   const bookNow = () => {
-    addToSelection();
-    router.push(`${billboard.id}/upload`); // Replaced useNavigate
-  };
-
-  const handleBack = () => {
-    if (canGoBack) router.back();
-    else router.push("/browse");
+    if (!addToSelection()) return;
+    router.push(`/billboard/${billboard.id}/upload`);
   };
 
   const handleDaySelect = (day: Date) => {
@@ -188,17 +192,7 @@ export default function BillboardClient({
         <div className="min-w-0">
           {/* Back + breadcrumb */}
           <div className="mb-4 flex items-center gap-2 sm:gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleBack}
-              aria-label="Back to browse"
-              className="-ml-3 shrink-0 text-muted-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back
-            </Button>
+            <BackButton fallback="/browse" label="Back to browse" />
             <nav
               aria-label="Breadcrumb"
               className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
@@ -346,9 +340,15 @@ export default function BillboardClient({
               </div>
             )}
             <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-surface p-2.5">
-              <DateBox label="Start Date" day={startDate ? formatDate(startDate) : "—"} />
+              <DateBox
+                label="Start Date"
+                day={startDate ? formatDate(startDate) : "—"}
+              />
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-              <DateBox label="End Date" day={endDate ? formatDate(endDate) : "—"} />
+              <DateBox
+                label="End Date"
+                day={endDate ? formatDate(endDate) : "—"}
+              />
             </div>
 
             <AvailabilityCalendar
@@ -364,7 +364,9 @@ export default function BillboardClient({
               <div>
                 {startDate && endDate ? (
                   <>
-                    <div className="text-sm font-semibold">{daysSelected} days selected</div>
+                    <div className="text-sm font-semibold">
+                      {daysSelected} days selected
+                    </div>
                     <div className="text-xs text-muted-foreground">
                       {formatDate(startDate)} — {formatDate(endDate)}
                     </div>
@@ -382,6 +384,20 @@ export default function BillboardClient({
                 <div className="text-xs text-muted-foreground">total</div>
               </div>
             </div>
+
+            {billboard.status === "maintenance" ? (
+              <p className="mt-2 text-xs text-red-600">
+                This billboard is currently under maintenance and cannot be
+                booked.
+              </p>
+            ) : (
+              minBookingDays !== null && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Minimum booking duration: {billboard.minBookingDuration} (
+                  {minBookingDays} days)
+                </p>
+              )
+            )}
 
             <div className="mt-5 grid gap-2">
               <Button
@@ -498,7 +514,8 @@ function AvailabilityCalendar({
   };
 
   const isAnchor = (d: Date) => {
-    if (startDate && d.getTime() === startOfDay(startDate).getTime()) return true;
+    if (startDate && d.getTime() === startOfDay(startDate).getTime())
+      return true;
     if (endDate && d.getTime() === startOfDay(endDate).getTime()) return true;
     return false;
   };
@@ -573,7 +590,10 @@ function AvailabilityCalendar({
                 // Past dates: muted, disabled
                 past && !booked && "text-gray-400 cursor-not-allowed",
                 // Selected start / end anchors
-                anchor && !booked && !past && "bg-foreground text-background font-semibold shadow-sm",
+                anchor &&
+                  !booked &&
+                  !past &&
+                  "bg-foreground text-background font-semibold shadow-sm",
                 // Mid-range selection
                 inRange && !anchor && !booked && !past
                   ? "bg-secondary text-foreground rounded-none first-of-type:rounded-l-md last-of-type:rounded-r-md"

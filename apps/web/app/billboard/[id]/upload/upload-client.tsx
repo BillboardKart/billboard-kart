@@ -20,9 +20,15 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { TopNav } from "@/components/app/TopNav";
+import { BackButton } from "@/components/app/BackButton";
 // import { Stepper } from "@/components/app/Stepper";
 import { useResolveBillboards } from "@/lib/use-resolve-billboards";
 import { useSelection } from "@/lib/selection";
+import {
+  calculateOrderTotals,
+  rentalDays,
+  rentalLineSubtotal,
+} from "@repo/pricing";
 import { Button } from "@/components/ui/button";
 
 // const STEPS = [
@@ -32,8 +38,18 @@ import { Button } from "@/components/ui/button";
 //   { label: "Review Contract" },
 // ];
 
-const TAX_RATE = 0.085;
-const SERVICE_FEE = 120;
+function formatRentalPeriod(start: string, end: string): string {
+  const fmt = (value: string, opts: Intl.DateTimeFormatOptions) => {
+    const [y, m, d] = value.slice(0, 10).split("-").map(Number);
+    if (!y) return value;
+    return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString("en-US", opts);
+  };
+  return `${fmt(start, { month: "short", day: "numeric" })} – ${fmt(end, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })}`;
+}
 
 const staticPhoto =
   "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1200&q=80";
@@ -46,26 +62,32 @@ export default function UploadClient() {
   const selection = useSelection();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const items =
-    selection.items.length > 0
-      ? selection.items
-      : [{ id: urlBillboardId, startDate: "", endDate: "" }];
+  const items = selection.items;
 
   const resolve = useResolveBillboards(items.map((it) => it.id));
 
-  // Dummy data first, live API for ids the dummy dataset doesn't know
-  const billboards = items
-    .map((it) => resolve(it.id))
-    .filter((b): b is NonNullable<typeof b> => Boolean(b));
+  // Keep each billboard paired with its own selected dates.
+  // Dummy data first, live API for ids the dummy dataset doesn't know.
+  const lines = items.flatMap((item) => {
+    const billboard = resolve(item.id);
+    return billboard ? [{ billboard, item }] : [];
+  });
+  const billboards = lines.map((line) => line.billboard);
 
-  const subtotal = billboards.reduce((sum, b) => sum + b.weeklyPrice, 0);
-  const tax = Math.round(subtotal * TAX_RATE);
-  const total = subtotal + tax + (billboards.length ? SERVICE_FEE : 0);
+  const {
+    subtotalAmount: subtotal,
+    taxAmount: tax,
+    serviceFeeAmount: serviceFee,
+    totalAmount: total,
+  } = calculateOrderTotals(
+    lines.map((line) => ({
+      weeklyPrice: line.billboard.weeklyPrice,
+      days: rentalDays(line.item.startDate, line.item.endDate),
+    })),
+  );
 
-  const [file, setFile] = useState<{ name: string; size: number } | null>(
-    selection.artworkName
-      ? { name: selection.artworkName, size: 4_200_000 }
-      : null,
+  const [file, setFile] = useState<{ name: string; size?: number } | null>(
+    selection.artworkName ? { name: selection.artworkName } : null,
   );
 
   const onFile = (f: File) => {
@@ -74,12 +96,40 @@ export default function UploadClient() {
   };
 
   const goReview = () => {
-    if (!file) {
-      setFile({ name: "summer_campaign.jpg", size: 4_200_000 });
-      selection.setArtwork("summer_campaign.jpg");
-    }
+    // Artwork is optional at this step — never fabricate a file.
     router.push(`/billboard/${urlBillboardId}/review`);
   };
+
+  if (!selection.hydrated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <TopNav />
+        <main className="mx-auto w-full max-w-350 px-4 py-16 text-center text-sm text-muted-foreground sm:px-6 lg:px-10">
+          Loading your selection…
+        </main>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <TopNav />
+        <main className="mx-auto w-full max-w-350 px-4 py-16 text-center sm:px-6 lg:px-10">
+          <h1 className="text-2xl font-bold">No billboards selected yet</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Choose a billboard and rental dates to continue booking.
+          </p>
+          <Link
+            href="/browse"
+            className="mt-6 inline-flex items-center justify-center rounded-sm bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-600/80"
+          >
+            Browse billboards
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -93,6 +143,12 @@ export default function UploadClient() {
       */}
       <main className="mx-auto grid w-full max-w-350 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-10">
         <div className="min-w-0">
+          <div className="mb-4">
+            <BackButton
+              fallback={`/billboard/${urlBillboardId}`}
+              label="Back to billboard"
+            />
+          </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Upload Your Artwork
           </h1>
@@ -228,12 +284,16 @@ export default function UploadClient() {
                   <div>
                     <div className="text-sm font-semibold">{file.name}</div>
                     <div className="text-xs text-muted-foreground">
-                      Uploaded just now
+                      {file.size != null
+                        ? "Uploaded just now"
+                        : "Previously selected"}
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                  {(file.size / 1_000_000).toFixed(1)} MB
+                  {file.size != null
+                    ? `${(file.size / 1_000_000).toFixed(1)} MB`
+                    : null}
                   <button
                     type="button"
                     aria-label="Remove"
@@ -297,7 +357,7 @@ export default function UploadClient() {
             </div>
 
             <div className="mt-4 space-y-3 border-t border-border pt-4">
-              {billboards.map((b) => (
+              {lines.map(({ billboard: b, item }) => (
                 <div
                   key={b.id}
                   className="flex items-start justify-between gap-3"
@@ -314,27 +374,41 @@ export default function UploadClient() {
                     </div>
                   </div>
                   <div className="shrink-0 text-sm font-semibold">
-                    ₹{b.weeklyPrice.toLocaleString("en-IN")}
+                    ₹
+                    {rentalLineSubtotal(
+                      b.weeklyPrice,
+                      item.startDate,
+                      item.endDate,
+                    ).toLocaleString("en-IN")}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-secondary/60 p-3">
-              <div className="flex items-center gap-2 text-sm">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    Rental Period
+            <div className="mt-4 space-y-2 rounded-xl bg-secondary/60 p-3">
+              {lines.map(({ billboard: b, item }) => (
+                <div
+                  key={b.id}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2 text-sm">
+                    <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+                        Rental Period
+                      </div>
+                      <div className="truncate text-sm font-semibold">
+                        {item.startDate && item.endDate
+                          ? formatRentalPeriod(item.startDate, item.endDate)
+                          : "Dates not selected"}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-sm font-semibold">
-                    Mar 12 – Mar 26, 2025
-                  </div>
+                  <span className="shrink-0 rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium">
+                    {rentalDays(item.startDate, item.endDate)} days
+                  </span>
                 </div>
-              </div>
-              <span className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium">
-                14 days
-              </span>
+              ))}
             </div>
 
             <dl className="mt-4 space-y-2 text-sm">
@@ -348,7 +422,7 @@ export default function UploadClient() {
               />
               <SummaryRow
                 label="Service fee"
-                value={`₹${SERVICE_FEE.toLocaleString("en-IN")}.00`}
+                value={`₹${serviceFee.toLocaleString("en-IN")}.00`}
               />
               <div className="my-2 h-px bg-border" />
               <div className="flex items-center justify-between">

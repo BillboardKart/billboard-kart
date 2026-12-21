@@ -26,10 +26,10 @@ interface BillboardGalleryProps {
   name: string;
   isMaintenance?: boolean;
   /**
-   * "public" (default) keeps the detail-page styling. "admin" applies the
-   * 291:828 Listing Decision gallery styling (fixed h320 stage, radius 12,
-   * solid-white inset-16 controls, h80 thumbs with orange selected ring,
-   * no counter/fullscreen/maintenance overlays).
+   * Variant affects only the stage box + filmstrip styling: "admin"
+   * applies the 291:828 Listing Decision stage (fixed h320, radius 12)
+   * and thumbs (h80, orange selected ring). Overlay controls (arrows,
+   * counter, fullscreen) are standardized across variants.
    */
   variant?: "public" | "admin";
 }
@@ -38,14 +38,15 @@ const STAGE_SIZES = "(max-width: 1024px) 100vw, 888px";
 const ADMIN_STAGE_SIZES = "(max-width: 1024px) 100vw, 838px";
 const SWIPE_THRESHOLD_PX = 40;
 
-export function BillboardGallery({
-  images,
-  fallbackUrl,
-  name,
-  isMaintenance = false,
-  variant = "public",
-}: BillboardGalleryProps) {
-  const isAdmin = variant === "admin";
+/**
+ * Gallery state machine: normalized image list, active index, wrap-around
+ * navigation, swipe handling, and lightbox open state (with swipe-click
+ * suppression). Internal to BillboardGallery — callers only see props.
+ */
+function useBillboardGallery(
+  images: BillboardImage[] | undefined,
+  fallbackUrl: string | undefined,
+) {
   const gallery = useMemo<BillboardImage[]>(() => {
     const source =
       images && images.length > 0
@@ -80,10 +81,19 @@ export function BillboardGallery({
 
   const goTo = (index: number) => {
     if (!hasMultiple) return;
-    setActiveIndex(((index % gallery.length) + gallery.length) % gallery.length);
+    setActiveIndex(
+      ((index % gallery.length) + gallery.length) % gallery.length,
+    );
   };
   const goNext = () => goTo(safeIndex + 1);
   const goPrev = () => goTo(safeIndex - 1);
+
+  // Arrow keys: attached to the stage and the lightbox content. Keydown
+  // bubbles from whichever control has focus, so no extra tab stop.
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") goNext();
+    else if (e.key === "ArrowLeft") goPrev();
+  };
 
   const onTouchStart = (e: React.TouchEvent) => {
     suppressClick.current = false;
@@ -107,6 +117,87 @@ export function BillboardGallery({
     }
     setLightboxOpen(true);
   };
+
+  return {
+    gallery,
+    active,
+    safeIndex,
+    hasMultiple,
+    setActiveIndex,
+    lightboxOpen,
+    setLightboxOpen,
+    goNext,
+    goPrev,
+    onKeyDown,
+    onTouchStart,
+    onTouchEnd,
+    openLightbox,
+  };
+}
+
+/** Standardized circular arrow control (stage + lightbox, all variants). */
+function GalleryArrowButton({
+  direction,
+  onClick,
+  className,
+}: {
+  direction: "previous" | "next";
+  onClick: () => void;
+  className?: string;
+}) {
+  const Icon = direction === "previous" ? ChevronLeft : ChevronRight;
+  return (
+    <button
+      type="button"
+      aria-label={direction === "previous" ? "Previous photo" : "Next photo"}
+      onClick={onClick}
+      className={cn(
+        "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        className,
+      )}
+    >
+      <Icon className="h-5 w-5" aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Standardized circular fullscreen control (all variants, incl. single image). */
+function GalleryFullscreenButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="View fullscreen"
+      className="absolute right-4 bottom-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+    >
+      <Maximize2 className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+export function BillboardGallery({
+  images,
+  fallbackUrl,
+  name,
+  isMaintenance = false,
+  variant = "public",
+}: BillboardGalleryProps) {
+  const isAdmin = variant === "admin";
+  const {
+    gallery,
+    active,
+    safeIndex,
+    hasMultiple,
+    setActiveIndex,
+    lightboxOpen,
+    setLightboxOpen,
+    goNext,
+    goPrev,
+    onKeyDown,
+    onTouchStart,
+    onTouchEnd,
+    openLightbox,
+  } = useBillboardGallery(images, fallbackUrl);
 
   if (!active) {
     return (
@@ -141,6 +232,7 @@ export function BillboardGallery({
         )}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
+        onKeyDown={onKeyDown}
       >
         <button
           type="button"
@@ -162,43 +254,19 @@ export function BillboardGallery({
 
         {hasMultiple && (
           <>
-            {!isAdmin && (
-              <span className="absolute left-4 top-4 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
-                {safeIndex + 1} / {gallery.length}
-              </span>
-            )}
-            <button
-              type="button"
-              aria-label="Previous photo"
+            <span className="absolute top-4 left-4 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+              {safeIndex + 1} / {gallery.length}
+            </span>
+            <GalleryArrowButton
+              direction="previous"
               onClick={goPrev}
-              className={cn(
-                "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
-                isAdmin
-                  ? "left-4 bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
-                  : "left-3 bg-background/90 shadow-sm backdrop-blur hover:bg-background",
-              )}
-            >
-              <ChevronLeft
-                className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
-                strokeWidth={isAdmin ? 1.5 : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              aria-label="Next photo"
+              className="left-3"
+            />
+            <GalleryArrowButton
+              direction="next"
               onClick={goNext}
-              className={cn(
-                "absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
-                isAdmin
-                  ? "right-4 bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
-                  : "right-3 bg-background/90 shadow-sm backdrop-blur hover:bg-background",
-              )}
-            >
-              <ChevronRight
-                className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
-                strokeWidth={isAdmin ? 1.5 : undefined}
-              />
-            </button>
+              className="right-3"
+            />
           </>
         )}
 
@@ -208,20 +276,13 @@ export function BillboardGallery({
           </span>
         )}
 
-        {!isAdmin && (
-          <button
-            type="button"
-            onClick={openLightbox}
-            aria-label="View fullscreen"
-            className="absolute bottom-4 right-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-background/90 backdrop-blur transition hover:bg-background"
-          >
-            <Maximize2 className="h-4 w-4" />
-          </button>
-        )}
+        <GalleryFullscreenButton onClick={openLightbox} />
       </div>
 
       {/* Filmstrip: offloads the "more angles exist" signal without a carousel lib.
-          Admin (291:828): h80, gap12, radius8, 3px inset #f54900 when selected. */}
+          Admin (291:828): h80, gap12, radius8, 3px inset #f54900 when selected.
+          Activation is click / Enter / Space (native button) — focus alone
+          must not change the stage while tabbing through. */}
       {hasMultiple && (
         <div
           className={cn(
@@ -237,7 +298,6 @@ export function BillboardGallery({
                 key={img.id ?? img.url}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                onFocus={() => setActiveIndex(index)}
                 aria-label={`View photo ${index + 1}: ${altFor(index)}`}
                 aria-current={selected}
                 className={cn(
@@ -275,14 +335,9 @@ export function BillboardGallery({
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
         <DialogContent
           className="max-h-[92dvh] w-full max-w-[calc(100%-1rem)] gap-3 p-3 sm:max-w-5xl sm:p-4"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") goNext();
-            if (e.key === "ArrowLeft") goPrev();
-          }}
+          onKeyDown={onKeyDown}
         >
-          <DialogTitle className="sr-only">
-            {altFor(safeIndex)}
-          </DialogTitle>
+          <DialogTitle className="sr-only">{altFor(safeIndex)}</DialogTitle>
           <DialogDescription className="sr-only">
             Use arrow keys or swipe to browse photos of {name}.
           </DialogDescription>
@@ -301,38 +356,16 @@ export function BillboardGallery({
             />
             {hasMultiple && (
               <>
-                <button
-                  type="button"
-                  aria-label="Previous photo"
+                <GalleryArrowButton
+                  direction="previous"
                   onClick={goPrev}
-                  className={cn(
-                    "absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
-                    isAdmin
-                      ? "bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
-                      : "bg-background/90 shadow-sm backdrop-blur hover:bg-background",
-                  )}
-                >
-                  <ChevronLeft
-                    className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
-                    strokeWidth={isAdmin ? 1.5 : undefined}
-                  />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next photo"
+                  className="left-2"
+                />
+                <GalleryArrowButton
+                  direction="next"
                   onClick={goNext}
-                  className={cn(
-                    "absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full transition",
-                    isAdmin
-                      ? "bg-white text-foreground shadow-[0_2px_8px_rgba(0,0,0,0.22)] hover:bg-white/90"
-                      : "bg-background/90 shadow-sm backdrop-blur hover:bg-background",
-                  )}
-                >
-                  <ChevronRight
-                    className={isAdmin ? "h-6 w-6" : "h-5 w-5"}
-                    strokeWidth={isAdmin ? 1.5 : undefined}
-                  />
-                </button>
+                  className="right-2"
+                />
               </>
             )}
           </div>

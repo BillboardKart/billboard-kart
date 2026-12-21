@@ -12,16 +12,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { handleSignOut } from "@/lib/google-oauth/login";
 import { cn } from "@/lib/utils";
-import {
-  Bell,
-  LogOut,
-  Search,
-  SlidersHorizontal,
-  User,
-} from "lucide-react";
+import { LogOut, Search, SlidersHorizontal, User } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { getRoleHomePath } from "@/lib/auth/role-redirect";
 import { getNavigationItems } from "@/lib/navigation";
 import { markInAppNavigation } from "@/lib/in-app-navigation";
 
@@ -53,6 +49,11 @@ export function TopNav() {
 
   const firstName = user?.fullName?.trim().split(" ")[0] || "User";
 
+  // Signed-in users land on their role home, never the public landing.
+  const homeHref = user?.authenticated
+    ? getRoleHomePath(user.primaryRole)
+    : "/";
+
   async function onSignOut() {
     await handleSignOut();
     router.push("/login");
@@ -61,7 +62,7 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-40 mt-2 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-350 items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6 lg:px-10">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+        <Link href={homeHref} className="flex shrink-0 items-center gap-2">
           <Image
             src="/logo.svg"
             alt="BillboardKart Logo"
@@ -91,14 +92,7 @@ export function TopNav() {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative grid h-10 w-10 place-items-center rounded-xl border border-gray-300 bg-background text-muted-foreground transition hover:text-foreground cursor-pointer disabled:pointer-events-none"
-          >
-            <Bell className="h-4 w-4" />
-            <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
-          </button>
+          <NotificationBell variant="boxed" />
           <div className="flex items-center gap-2.5">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -19,6 +19,8 @@ export interface SelectionItem {
 interface SelectionState {
   items: SelectionItem[];
   artworkName: string | null;
+  /** False until the persisted selection has been read from localStorage. */
+  hydrated: boolean;
   add: (item: SelectionItem) => void;
   remove: (id: string) => void;
   clear: () => void;
@@ -32,6 +34,7 @@ const KEY = "billboard-selection-v1";
 export function SelectionProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<SelectionItem[]>([]);
   const [artworkName, setArtworkName] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     try {
@@ -47,16 +50,21 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       /* ignore */
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
+  // Persist only after hydration so the initial empty state cannot
+  // overwrite the stored selection before it has been read.
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(KEY, JSON.stringify({ items, artworkName }));
     } catch {
       /* ignore */
     }
-  }, [items, artworkName]);
+  }, [hydrated, items, artworkName]);
 
   const add = useCallback((item: SelectionItem) => {
     setItems((prev) => {
@@ -78,12 +86,13 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
     () => ({
       items,
       artworkName,
+      hydrated,
       add,
       remove,
       clear,
       setArtwork: setArtworkName,
     }),
-    [items, artworkName, add, remove, clear],
+    [items, artworkName, hydrated, add, remove, clear],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

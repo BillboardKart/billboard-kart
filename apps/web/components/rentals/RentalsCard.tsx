@@ -122,14 +122,14 @@ export function RentalCard({ rental }: { rental: Rental }) {
       <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         {rental.artwork === "Needs update" ? (
           <Link
-            href="/upload"
+            href={`/billboard/${rental.billboardId}/upload`}
             className="rounded-sm bg-foreground py-3 text-center text-sm font-medium text-background transition hover:opacity-90"
           >
             Upload artwork
           </Link>
         ) : (
           <Link
-            href={`/billboard/${rental.id}`}
+            href={`/billboard/${rental.billboardId}`}
             className="rounded-sm bg-foreground py-3 text-center text-sm font-medium text-background transition hover:opacity-90"
           >
             View details
