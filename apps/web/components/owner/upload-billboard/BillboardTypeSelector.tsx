@@ -95,9 +95,7 @@ export default function BillboardTypeSelector({
               >
                 {t.label}
               </span>
-              <span
-                className={`relative h-full shrink-0 ${t.imageClassName}`}
-              >
+              <span className={`relative h-full shrink-0 ${t.imageClassName}`}>
                 <Image
                   src={t.img}
                   alt={t.label}

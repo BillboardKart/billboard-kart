@@ -1,10 +1,7 @@
 // lib/notifications-api.ts
 import { createClient } from "@/lib/supabase/client";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -102,9 +99,7 @@ export async function fetchNotifications(
   return payload.data;
 }
 
-export async function fetchUnreadCount(
-  signal?: AbortSignal,
-): Promise<number> {
+export async function fetchUnreadCount(signal?: AbortSignal): Promise<number> {
   const response = await notificationFetch(
     "/notifications/unread-count",
     undefined,

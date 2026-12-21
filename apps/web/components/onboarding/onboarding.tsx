@@ -12,8 +12,9 @@ import { onboardingTransition } from "@/lib/motion";
 import type { OnboardableRole } from "@/lib/types";
 
 export function Onboarding() {
-  const [selectedRole, setSelectedRole] =
-    useState<OnboardableRole | null>(null);
+  const [selectedRole, setSelectedRole] = useState<OnboardableRole | null>(
+    null,
+  );
   const [step, setStep] = useState<"role" | "form">("role");
 
   const continueAction = () => {

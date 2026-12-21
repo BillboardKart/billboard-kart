@@ -319,7 +319,9 @@ export default function UploadBillboardWizard({
         {!chromeless && <TopNav />}
         <main className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center gap-4 px-6 text-center">
           <h1 className="text-2xl font-semibold">
-            {pendingReview ? "Billboard submitted for review" : "Billboard is live"}
+            {pendingReview
+              ? "Billboard submitted for review"
+              : "Billboard is live"}
           </h1>
           <p className="text-[#737373]">
             {pendingReview

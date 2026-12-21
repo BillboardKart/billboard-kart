@@ -6,10 +6,7 @@ import {
 } from "@/lib/billboard-api";
 import type { Billboard } from "@/lib/billboards";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -294,7 +291,10 @@ export async function fetchReviewQueue(
     signal?: AbortSignal;
   } = {},
 ): Promise<ReviewQueueResult> {
-  const params = new URLSearchParams({ tab, limit: String(options.limit ?? 10) });
+  const params = new URLSearchParams({
+    tab,
+    limit: String(options.limit ?? 10),
+  });
   if (options.search?.trim()) params.set("search", options.search.trim());
   if (options.page) params.set("page", String(options.page));
   if (options.sort) params.set("sort", options.sort);
@@ -423,12 +423,15 @@ export async function updateBillboard(
     FETCH_TIMEOUT_MS,
   );
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/admin/billboards/${id}`, {
-      method: "PATCH",
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-      signal: timeoutController.signal,
-    });
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/admin/billboards/${id}`,
+      {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+        signal: timeoutController.signal,
+      },
+    );
     if (!response.ok) {
       await readError(response, "Could not save changes to this billboard.");
     }

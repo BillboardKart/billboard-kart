@@ -4,10 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Filter, Plus, Star } from "lucide-react";
 import { TopNav } from "@/components/app/TopNav";
-import {
-  type Listing,
-  type Status,
-} from "@/components/owner/inventory/types";
+import { type Listing, type Status } from "@/components/owner/inventory/types";
 import Card from "@/components/owner/inventory/Card";
 import ListRow from "@/components/owner/inventory/ListRow";
 import GhostCard from "@/components/owner/inventory/GhostCard";
@@ -18,10 +15,7 @@ import TabBar from "@/components/owner/inventory/TabBar";
 import LoadingSpinner from "@/components/owner/inventory/LoadingSpinner";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  fetchOwnerBillboards,
-  type OwnerBillboardItem,
-} from "@/lib/owner-api";
+import { fetchOwnerBillboards, type OwnerBillboardItem } from "@/lib/owner-api";
 
 function mapStatus(item: OwnerBillboardItem): Status {
   switch (item.lifecycleStatus) {
@@ -47,9 +41,7 @@ function toListing(item: OwnerBillboardItem): Listing {
   return {
     id: item.id,
     title: item.name,
-    city: item.stateRegion
-      ? `${item.city}, ${item.stateRegion}`
-      : item.city,
+    city: item.stateRegion ? `${item.city}, ${item.stateRegion}` : item.city,
     price,
     image: item.imageUrl ?? "",
     status: mapStatus(item),
@@ -80,8 +72,8 @@ export default function InventoryView({
     () => searchParams.get("tab") ?? "All",
   );
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [view, setView] = useState<"card" | "list">(
-    () => (searchParams.get("view") === "list" ? "list" : "card"),
+  const [view, setView] = useState<"card" | "list">(() =>
+    searchParams.get("view") === "list" ? "list" : "card",
   );
 
   const syncParams = (patch: Record<string, string | null>) => {
@@ -117,9 +109,7 @@ export default function InventoryView({
       const items = await fetchOwnerBillboards();
       setListings(items.map(toListing));
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load inventory",
-      );
+      setError(err instanceof Error ? err.message : "Failed to load inventory");
     } finally {
       setLoading(false);
     }

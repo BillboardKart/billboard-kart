@@ -9,10 +9,7 @@ import {
   AdminReviewService,
   AdminStatsService,
 } from "@/src/modules/admin/admin.service";
-import {
-  StorageError,
-  StorageValidationError,
-} from "@/src/lib/storage";
+import { StorageError, StorageValidationError } from "@/src/lib/storage";
 import type { EditBillboardInput } from "@/src/modules/admin/admin.types";
 
 /**
@@ -52,11 +49,7 @@ export const adminRoutes = new Elysia({ prefix: "/admin" })
     {
       query: t.Object({
         range: t.Optional(
-          t.Union([
-            t.Literal("7d"),
-            t.Literal("30d"),
-            t.Literal("90d"),
-          ]),
+          t.Union([t.Literal("7d"), t.Literal("30d"), t.Literal("90d")]),
         ),
       }),
     },

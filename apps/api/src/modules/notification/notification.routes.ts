@@ -12,41 +12,30 @@ import { NotificationService } from "@/src/modules/notification/notification.ser
  */
 export const notificationRoutes = new Elysia({ prefix: "/notifications" })
   .use(authPlugin)
-  .get(
-    "/",
-    async ({ authUser, set }) => {
-      if (!authUser?.id) {
-        set.status = 401;
-        return { success: false, error: "Authentication required" };
-      }
-      const data = await NotificationService.listNotifications(authUser.id);
-      return { success: true, data };
-    },
-  )
-  .get(
-    "/unread-count",
-    async ({ authUser, set }) => {
-      if (!authUser?.id) {
-        set.status = 401;
-        return { success: false, error: "Authentication required" };
-      }
-      const unreadCount = await NotificationService.getUnreadCount(
-        authUser.id,
-      );
-      return { success: true, data: { unreadCount } };
-    },
-  )
-  .patch(
-    "/read-all",
-    async ({ authUser, set }) => {
-      if (!authUser?.id) {
-        set.status = 401;
-        return { success: false, error: "Authentication required" };
-      }
-      const updated = await NotificationService.markAllRead(authUser.id);
-      return { success: true, data: { updated } };
-    },
-  )
+  .get("/", async ({ authUser, set }) => {
+    if (!authUser?.id) {
+      set.status = 401;
+      return { success: false, error: "Authentication required" };
+    }
+    const data = await NotificationService.listNotifications(authUser.id);
+    return { success: true, data };
+  })
+  .get("/unread-count", async ({ authUser, set }) => {
+    if (!authUser?.id) {
+      set.status = 401;
+      return { success: false, error: "Authentication required" };
+    }
+    const unreadCount = await NotificationService.getUnreadCount(authUser.id);
+    return { success: true, data: { unreadCount } };
+  })
+  .patch("/read-all", async ({ authUser, set }) => {
+    if (!authUser?.id) {
+      set.status = 401;
+      return { success: false, error: "Authentication required" };
+    }
+    const updated = await NotificationService.markAllRead(authUser.id);
+    return { success: true, data: { updated } };
+  })
   .patch(
     "/:id/read",
     async ({ authUser, params, set }) => {

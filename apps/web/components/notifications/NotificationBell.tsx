@@ -67,37 +67,35 @@ export function NotificationBell({
     };
   }, [refreshCount]);
 
-  const handleOpenChange = useCallback(
-    async (nextOpen: boolean) => {
-      setOpen(nextOpen);
-      if (!nextOpen) return;
-      setLoading(true);
-      try {
-        const latest = await fetchNotifications();
-        setItems(latest);
-        // Viewing the panel marks everything read and clears the dot.
-        await markAllNotificationsRead().catch(() => undefined);
-        setUnreadCount(0);
-      } catch {
-        setItems([]);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [],
-  );
+  const handleOpenChange = useCallback(async (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) return;
+    setLoading(true);
+    try {
+      const latest = await fetchNotifications();
+      setItems(latest);
+      // Viewing the panel marks everything read and clears the dot.
+      await markAllNotificationsRead().catch(() => undefined);
+      setUnreadCount(0);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const hasUnread = unreadCount > 0;
 
   return (
-    <DropdownMenu open={open} onOpenChange={(next) => void handleOpenChange(next)}>
+    <DropdownMenu
+      open={open}
+      onOpenChange={(next) => void handleOpenChange(next)}
+    >
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={
-            hasUnread
-              ? `Notifications, ${unreadCount} unread`
-              : "Notifications"
+            hasUnread ? `Notifications, ${unreadCount} unread` : "Notifications"
           }
           className={
             variant === "boxed"
@@ -105,19 +103,27 @@ export function NotificationBell({
               : "relative grid cursor-pointer place-items-center text-[#737373] transition hover:text-foreground"
           }
         >
-          <Bell className={variant === "boxed" ? "h-4 w-4" : "h-5 w-5"} aria-hidden="true" />
+          <Bell
+            className={variant === "boxed" ? "h-4 w-4" : "h-5 w-5"}
+            aria-hidden="true"
+          />
           {hasUnread && (
             <span
               aria-hidden="true"
               className={cn(
                 "absolute h-2 w-2 rounded-full bg-primary ring-2 ring-background",
-                variant === "boxed" ? "right-2.5 top-2.5" : "-right-0.5 -top-0.5",
+                variant === "boxed"
+                  ? "right-2.5 top-2.5"
+                  : "-right-0.5 -top-0.5",
               )}
             />
           )}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(340px,calc(100vw-2rem))] p-0">
+      <DropdownMenuContent
+        align="end"
+        className="w-[min(340px,calc(100vw-2rem))] p-0"
+      >
         <div className="border-b border-border px-4 py-3">
           <p className="text-sm font-semibold text-foreground">Notifications</p>
         </div>

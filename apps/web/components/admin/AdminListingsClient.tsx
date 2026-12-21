@@ -167,7 +167,9 @@ export default function AdminListingsClient({
       setNonce((value) => value + 1);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not approve this billboard.",
+        err instanceof Error
+          ? err.message
+          : "Could not approve this billboard.",
       );
     } finally {
       setBusyId(null);
@@ -321,13 +323,19 @@ export default function AdminListingsClient({
           <tbody className="divide-y divide-[#e5e5e5]">
             {loading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-[#737373]">
+                <td
+                  colSpan={7}
+                  className="px-4 py-10 text-center text-[#737373]"
+                >
                   Loading review queue…
                 </td>
               </tr>
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-[#737373]">
+                <td
+                  colSpan={7}
+                  className="px-4 py-10 text-center text-[#737373]"
+                >
                   {error
                     ? "No listings could be loaded."
                     : tab === "queue"
@@ -339,13 +347,20 @@ export default function AdminListingsClient({
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-[#fafafa]">
+                <tr
+                  key={item.id}
+                  className="transition-colors hover:bg-[#fafafa]"
+                >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
                         className="grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold text-white"
-                        style={{ backgroundColor: avatarColorFor(item.owner.displayName) }}
+                        style={{
+                          backgroundColor: avatarColorFor(
+                            item.owner.displayName,
+                          ),
+                        }}
                       >
                         {initialsFor(item.owner.displayName)}
                       </span>
@@ -361,8 +376,12 @@ export default function AdminListingsClient({
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#0a0a0a]">{item.city}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#0a0a0a]">{item.mediaType}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-[#0a0a0a]">
+                    {item.city}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-[#0a0a0a]">
+                    {item.mediaType}
+                  </td>
                   <td className="px-4 py-3 whitespace-nowrap text-[#0a0a0a]">
                     {formatSubmitted(item.submittedAt)}
                   </td>
@@ -445,25 +464,28 @@ export default function AdminListingsClient({
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            {Array.from({ length: pagination.totalPages }, (_, index) => index + 1).map(
-              (pageNumber) => (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={pagination.page === pageNumber ? "page" : undefined}
-                  onClick={() => setPage(pageNumber)}
-                  className={cn(
-                    "grid size-8 place-items-center rounded-md border text-sm transition",
-                    pagination.page === pageNumber
-                      ? "border-[#0a0a0a] bg-[#0a0a0a] font-medium text-white"
-                      : "border-[#e5e5e5] bg-white text-[#0a0a0a] hover:bg-[#f5f5f5]",
-                  )}
-                >
-                  {pageNumber}
-                </button>
-              ),
-            )}
+            {Array.from(
+              { length: pagination.totalPages },
+              (_, index) => index + 1,
+            ).map((pageNumber) => (
+              <button
+                key={pageNumber}
+                type="button"
+                aria-label={`Page ${pageNumber}`}
+                aria-current={
+                  pagination.page === pageNumber ? "page" : undefined
+                }
+                onClick={() => setPage(pageNumber)}
+                className={cn(
+                  "grid size-8 place-items-center rounded-md border text-sm transition",
+                  pagination.page === pageNumber
+                    ? "border-[#0a0a0a] bg-[#0a0a0a] font-medium text-white"
+                    : "border-[#e5e5e5] bg-white text-[#0a0a0a] hover:bg-[#f5f5f5]",
+                )}
+              >
+                {pageNumber}
+              </button>
+            ))}
             <button
               type="button"
               aria-label="Next page"

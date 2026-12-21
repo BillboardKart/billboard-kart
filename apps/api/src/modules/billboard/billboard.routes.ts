@@ -9,10 +9,7 @@ import {
   ValidationError,
   NotFoundError,
 } from "@/src/modules/billboard/billboard.service";
-import {
-  StorageError,
-  StorageValidationError,
-} from "@/src/lib/storage";
+import { StorageError, StorageValidationError } from "@/src/lib/storage";
 
 /**
  * Public listing endpoints — no auth overhead.
@@ -89,7 +86,9 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
       set.status = authorization.status;
       return { success: false, error: authorization.error };
     }
-    return await BillboardService.listOwnerBillboards(authorization.authUser.id);
+    return await BillboardService.listOwnerBillboards(
+      authorization.authUser.id,
+    );
   })
   .post(
     "/",

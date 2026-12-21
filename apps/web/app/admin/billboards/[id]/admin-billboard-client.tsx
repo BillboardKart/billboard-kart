@@ -143,7 +143,11 @@ function SpecRow({
     <div className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2 text-sm leading-5 text-muted-foreground">
         {Icon && (
-          <Icon className="size-4 shrink-0" aria-hidden="true" strokeWidth={1.75} />
+          <Icon
+            className="size-4 shrink-0"
+            aria-hidden="true"
+            strokeWidth={1.75}
+          />
         )}
         <span className="truncate">{label}</span>
       </span>
@@ -287,7 +291,7 @@ export default function AdminBillboardClient({
 
   const cityState = location
     ? [location.cityName, location.stateRegion].filter(Boolean).join(", ")
-    : billboard?.city ?? "";
+    : (billboard?.city ?? "");
   const sublineParts = [
     cityState,
     location?.neighborhood ?? billboard?.neighborhood,
@@ -295,11 +299,7 @@ export default function AdminBillboardClient({
   const subline = sublineParts.join(" · ");
 
   const addressSubtitle = location
-    ? [
-        location.line1?.trim(),
-        location.landmark?.trim(),
-        location.cityName,
-      ]
+    ? [location.line1?.trim(), location.landmark?.trim(), location.cityName]
         .filter(Boolean)
         .join(", ")
     : "";
@@ -314,9 +314,7 @@ export default function AdminBillboardClient({
     typeof detail.edit.attributes === "object" &&
     typeof (detail.edit.attributes as Record<string, unknown>).formatType ===
       "string"
-      ? String(
-          (detail.edit.attributes as Record<string, unknown>).formatType,
-        )
+      ? String((detail.edit.attributes as Record<string, unknown>).formatType)
       : "";
   const formatType = formatTypeRaw
     ? formatTypeRaw.charAt(0).toUpperCase() + formatTypeRaw.slice(1)
@@ -336,12 +334,18 @@ export default function AdminBillboardClient({
     }));
     // Anything else the owner submitted (e.g. GST certificate) still shows.
     for (const doc of detail.verificationDocuments) {
-      if (REQUIRED_DOCUMENTS.some((required) => required.type === doc.documentType)) {
+      if (
+        REQUIRED_DOCUMENTS.some(
+          (required) => required.type === doc.documentType,
+        )
+      ) {
         continue;
       }
       rows.push({
         key: doc.id,
-        label: doc.documentType.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+        label: doc.documentType
+          .replace(/_/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase()),
         doc,
       });
     }
@@ -369,7 +373,9 @@ export default function AdminBillboardClient({
       router.push("/admin/listings");
     } catch (err) {
       setActionError(
-        err instanceof Error ? err.message : "Could not approve this billboard.",
+        err instanceof Error
+          ? err.message
+          : "Could not approve this billboard.",
       );
       setBusy(false);
     }
@@ -537,8 +543,7 @@ export default function AdminBillboardClient({
                   }
                   className={cn(
                     workflowButtonClass,
-                    lifecycleStatus === "active" &&
-                      "bg-secondary font-medium",
+                    lifecycleStatus === "active" && "bg-secondary font-medium",
                   )}
                 >
                   Approved
@@ -552,7 +557,10 @@ export default function AdminBillboardClient({
           {loadError ? (
             <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               <span className="flex items-center gap-2">
-                <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <TriangleAlert
+                  className="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 {loadError}
               </span>
               <button
@@ -721,14 +729,13 @@ export default function AdminBillboardClient({
                         <div className="flex items-center gap-3">
                           <Avatar className="size-12">
                             {owner.avatarUrl && (
-                              <AvatarImage
-                                src={owner.avatarUrl}
-                                alt=""
-                              />
+                              <AvatarImage src={owner.avatarUrl} alt="" />
                             )}
                             <AvatarFallback
                               className="text-sm font-medium text-white"
-                              style={{ backgroundColor: avatarColorFor(ownerName) }}
+                              style={{
+                                backgroundColor: avatarColorFor(ownerName),
+                              }}
                             >
                               {initialsFor(ownerName)}
                             </AvatarFallback>

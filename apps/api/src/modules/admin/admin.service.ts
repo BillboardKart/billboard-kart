@@ -236,7 +236,12 @@ export class AdminReviewService {
           createdAt: true,
           rejectionReason: true,
           owner: {
-            select: { id: true, fullName: true, businessName: true, email: true },
+            select: {
+              id: true,
+              fullName: true,
+              businessName: true,
+              email: true,
+            },
           },
           address: {
             select: {
@@ -265,27 +270,25 @@ export class AdminReviewService {
     return {
       tab: input.tab,
       pendingCount,
-      data: rows.map(
-        (row): ReviewQueueItem => ({
-          id: row.id,
-          name: row.name,
-          lifecycleStatus: row.lifecycleStatus,
-          owner: {
-            id: row.owner.id,
-            // Show the owner's real name; business name only as fallback.
-            displayName: row.owner.fullName?.trim() || row.owner.businessName,
-            email: row.owner.email,
-          },
-          city: row.address.city.name,
-          mediaType: row.billboardType.name,
-          submittedAt: row.createdAt.toISOString(),
-          verification: verificationState(row.lifecycleStatus),
-          documents: documentsState(
-            row.verificationDocuments.map((d) => d.status),
-          ),
-          rejectionReason: row.rejectionReason,
-        }),
-      ),
+      data: rows.map((row): ReviewQueueItem => ({
+        id: row.id,
+        name: row.name,
+        lifecycleStatus: row.lifecycleStatus,
+        owner: {
+          id: row.owner.id,
+          // Show the owner's real name; business name only as fallback.
+          displayName: row.owner.fullName?.trim() || row.owner.businessName,
+          email: row.owner.email,
+        },
+        city: row.address.city.name,
+        mediaType: row.billboardType.name,
+        submittedAt: row.createdAt.toISOString(),
+        verification: verificationState(row.lifecycleStatus),
+        documents: documentsState(
+          row.verificationDocuments.map((d) => d.status),
+        ),
+        rejectionReason: row.rejectionReason,
+      })),
       pagination: {
         page: input.page,
         limit: input.limit,
@@ -683,16 +686,28 @@ export class AdminReviewService {
         throw new AdminReviewError(400, `${label} must be a positive number.`);
       }
     }
-    if (printingCost !== undefined && (Number.isNaN(printingCost) || printingCost < 0)) {
+    if (
+      printingCost !== undefined &&
+      (Number.isNaN(printingCost) || printingCost < 0)
+    ) {
       throw new AdminReviewError(400, "printingCost must be zero or greater.");
     }
-    if (latitude !== undefined && (Number.isNaN(latitude) || latitude < -90 || latitude > 90)) {
+    if (
+      latitude !== undefined &&
+      (Number.isNaN(latitude) || latitude < -90 || latitude > 90)
+    ) {
       throw new AdminReviewError(400, "latitude is out of range.");
     }
-    if (longitude !== undefined && (Number.isNaN(longitude) || longitude < -180 || longitude > 180)) {
+    if (
+      longitude !== undefined &&
+      (Number.isNaN(longitude) || longitude < -180 || longitude > 180)
+    ) {
       throw new AdminReviewError(400, "longitude is out of range.");
     }
-    if (dailyReach !== undefined && (Number.isNaN(dailyReach) || dailyReach < 0)) {
+    if (
+      dailyReach !== undefined &&
+      (Number.isNaN(dailyReach) || dailyReach < 0)
+    ) {
       throw new AdminReviewError(400, "dailyReach must be zero or greater.");
     }
 
@@ -740,22 +755,30 @@ export class AdminReviewService {
       description: !sameStr(current.description, patch.description),
       type: nextTypeId !== undefined && nextTypeId !== current.billboardTypeId,
       location:
-        (patch.cityId !== undefined && patch.cityId.trim() !== "" && patch.cityId.trim() !== current.address.cityId) ||
-        !sameStr(current.address.neighborhood ?? current.address.line1, patch.area) ||
+        (patch.cityId !== undefined &&
+          patch.cityId.trim() !== "" &&
+          patch.cityId.trim() !== current.address.cityId) ||
+        !sameStr(
+          current.address.neighborhood ?? current.address.line1,
+          patch.area,
+        ) ||
         !sameStr(current.address.landmark, patch.landmark) ||
         !sameStr(current.address.mapsLink, patch.mapsLink) ||
         !sameNum(current.address.lat, latitude) ||
         !sameNum(current.address.lng, longitude),
-      dimensions: !sameNum(current.widthFt, width) || !sameNum(current.heightFt, height),
+      dimensions:
+        !sameNum(current.widthFt, width) || !sameNum(current.heightFt, height),
       pricing:
         !sameNum(current.pricing[0]?.pricePerMonth, monthlyRate) ||
         !sameNum(current.printingCost, printingCost),
       availability:
         patch.isAvailable !== undefined &&
-        current.quickStatus !== (patch.isAvailable ? "available" : "maintenance") &&
+        current.quickStatus !==
+          (patch.isAvailable ? "available" : "maintenance") &&
         current.quickStatus !== BillboardQuickStatus.booked,
       minor:
-        (patch.illumination !== undefined && patch.illumination !== current.illumination) ||
+        (patch.illumination !== undefined &&
+          patch.illumination !== current.illumination) ||
         !sameStr(current.trafficSide, patch.trafficSide) ||
         !sameStr(current.facingDirection, patch.facingDirection) ||
         !sameStr(current.roadType, patch.roadType) ||
@@ -819,7 +842,8 @@ export class AdminReviewService {
     // Upload new files before the transaction (external I/O); clean up on failure.
     const uploadedPaths: string[] = [];
     const photoUploads: Array<{ url: string; path: string }> = [];
-    const docUploads: Array<{ docType: string; url: string; path: string }> = [];
+    const docUploads: Array<{ docType: string; url: string; path: string }> =
+      [];
     try {
       for (const photo of newPhotos) {
         const uploaded = await uploadBillboardPhoto(token, current.id, photo);
@@ -828,7 +852,12 @@ export class AdminReviewService {
       }
       for (const [docType, file] of docEntries) {
         if (!file) continue;
-        const uploaded = await uploadVerificationDoc(token, current.ownerId, docType, file);
+        const uploaded = await uploadVerificationDoc(
+          token,
+          current.ownerId,
+          docType,
+          file,
+        );
         docUploads.push({ docType, url: uploaded.url, path: uploaded.path });
         uploadedPaths.push(uploaded.path);
       }
@@ -842,7 +871,9 @@ export class AdminReviewService {
       lifecycleStatus: current.lifecycleStatus,
       widthFt: current.widthFt ? Number(current.widthFt) : null,
       heightFt: current.heightFt ? Number(current.heightFt) : null,
-      monthlyRate: current.pricing[0] ? Number(current.pricing[0].pricePerMonth) : null,
+      monthlyRate: current.pricing[0]
+        ? Number(current.pricing[0].pricePerMonth)
+        : null,
       cityId: current.address.cityId,
       billboardTypeId: current.billboardTypeId,
       photoCount: current.media.length,
@@ -859,10 +890,17 @@ export class AdminReviewService {
             data: {
               ...(patch.cityId?.trim() ? { cityId: patch.cityId.trim() } : {}),
               ...(patch.area !== undefined
-                ? { line1: patch.area.trim(), neighborhood: patch.area.trim() || null }
+                ? {
+                    line1: patch.area.trim(),
+                    neighborhood: patch.area.trim() || null,
+                  }
                 : {}),
-              ...(patch.landmark !== undefined ? { landmark: patch.landmark.trim() || null } : {}),
-              ...(patch.mapsLink !== undefined ? { mapsLink: patch.mapsLink.trim() || null } : {}),
+              ...(patch.landmark !== undefined
+                ? { landmark: patch.landmark.trim() || null }
+                : {}),
+              ...(patch.mapsLink !== undefined
+                ? { mapsLink: patch.mapsLink.trim() || null }
+                : {}),
               ...(latitude !== undefined ? { lat: latitude } : {}),
               ...(longitude !== undefined ? { lng: longitude } : {}),
             },
@@ -880,19 +918,54 @@ export class AdminReviewService {
                   visibilityLabel: patch.description.trim() || null,
                 }
               : {}),
-            ...(nextTypeId !== undefined ? { billboardTypeId: nextTypeId } : {}),
-            ...(width !== undefined ? { widthFt: new Prisma.Decimal(width) } : {}),
-            ...(height !== undefined ? { heightFt: new Prisma.Decimal(height) } : {}),
-            ...(patch.illumination !== undefined ? { illumination: patch.illumination } : {}),
-            ...(patch.trafficSide !== undefined ? { trafficSide: patch.trafficSide.trim() || null } : {}),
-            ...(patch.facingDirection !== undefined ? { facingDirection: patch.facingDirection.trim() || null } : {}),
-            ...(patch.roadType !== undefined ? { roadType: patch.roadType.trim() || null } : {}),
-            ...(patch.peakHours !== undefined ? { peakHours: patch.peakHours.trim() || null } : {}),
-            ...(patch.vehiclePedestrianMix !== undefined ? { vehiclePedestrianMix: patch.vehiclePedestrianMix.trim() || null } : {}),
-            ...(dailyReach !== undefined ? { dailyReach: Math.trunc(dailyReach) } : {}),
-            ...(patch.minBookingDuration !== undefined ? { minBookingDuration: patch.minBookingDuration.trim() || "1 month" } : {}),
-            ...(printingCost !== undefined ? { printingCost: new Prisma.Decimal(printingCost) } : {}),
-            ...(patch.propertyOwnerDetails !== undefined ? { propertyOwnerDetails: patch.propertyOwnerDetails.trim() || null } : {}),
+            ...(nextTypeId !== undefined
+              ? { billboardTypeId: nextTypeId }
+              : {}),
+            ...(width !== undefined
+              ? { widthFt: new Prisma.Decimal(width) }
+              : {}),
+            ...(height !== undefined
+              ? { heightFt: new Prisma.Decimal(height) }
+              : {}),
+            ...(patch.illumination !== undefined
+              ? { illumination: patch.illumination }
+              : {}),
+            ...(patch.trafficSide !== undefined
+              ? { trafficSide: patch.trafficSide.trim() || null }
+              : {}),
+            ...(patch.facingDirection !== undefined
+              ? { facingDirection: patch.facingDirection.trim() || null }
+              : {}),
+            ...(patch.roadType !== undefined
+              ? { roadType: patch.roadType.trim() || null }
+              : {}),
+            ...(patch.peakHours !== undefined
+              ? { peakHours: patch.peakHours.trim() || null }
+              : {}),
+            ...(patch.vehiclePedestrianMix !== undefined
+              ? {
+                  vehiclePedestrianMix:
+                    patch.vehiclePedestrianMix.trim() || null,
+                }
+              : {}),
+            ...(dailyReach !== undefined
+              ? { dailyReach: Math.trunc(dailyReach) }
+              : {}),
+            ...(patch.minBookingDuration !== undefined
+              ? {
+                  minBookingDuration:
+                    patch.minBookingDuration.trim() || "1 month",
+                }
+              : {}),
+            ...(printingCost !== undefined
+              ? { printingCost: new Prisma.Decimal(printingCost) }
+              : {}),
+            ...(patch.propertyOwnerDetails !== undefined
+              ? {
+                  propertyOwnerDetails:
+                    patch.propertyOwnerDetails.trim() || null,
+                }
+              : {}),
             ...(changes.availability && patch.isAvailable !== undefined
               ? {
                   quickStatus: patch.isAvailable
@@ -932,11 +1005,16 @@ export class AdminReviewService {
 
         // Media: delete removed, append new, then re-pick a single primary.
         if (removedIds.length > 0) {
-          await tx.billboardMedia.deleteMany({ where: { id: { in: removedIds } } });
+          await tx.billboardMedia.deleteMany({
+            where: { id: { in: removedIds } },
+          });
         }
         let createdMedia: Array<{ id: string }> = [];
         if (photoUploads.length > 0) {
-          const maxSort = current.media.reduce((max, m) => Math.max(max, m.sortOrder), -1);
+          const maxSort = current.media.reduce(
+            (max, m) => Math.max(max, m.sortOrder),
+            -1,
+          );
           createdMedia = await tx.billboardMedia.createManyAndReturn({
             data: photoUploads.map((p, i) => ({
               billboardId: current.id,
@@ -968,26 +1046,42 @@ export class AdminReviewService {
           const guideline = current.designGuidelines;
           const formatType = patch.formatType?.trim() || "static";
           const allowed = patch.allowedFileTypes?.trim()
-            ? patch.allowedFileTypes.split(",").map((s) => s.trim()).filter(Boolean)
+            ? patch.allowedFileTypes
+                .split(",")
+                .map((s) => s.trim())
+                .filter(Boolean)
             : (guideline?.allowedFileTypes ??
-              (formatType === "digital" ? ["mp4", "jpeg", "png"] : ["jpg", "png", "pdf"]));
+              (formatType === "digital"
+                ? ["mp4", "jpeg", "png"]
+                : ["jpg", "png", "pdf"]));
           await tx.billboardDesignGuideline.upsert({
             where: { billboardId: current.id },
             create: {
               billboardId: current.id,
               resolution: patch.resolution?.trim() || null,
               aspectRatio: patch.aspectRatio?.trim() || null,
-              maxFileSizeMb: patch.maxFileSizeMb ? Number.parseInt(patch.maxFileSizeMb, 10) || 50 : 50,
+              maxFileSizeMb: patch.maxFileSizeMb
+                ? Number.parseInt(patch.maxFileSizeMb, 10) || 50
+                : 50,
               allowedFileTypes: allowed,
               notes: patch.designGuidelineNotes?.trim() || null,
             },
             update: {
-              ...(patch.resolution !== undefined ? { resolution: patch.resolution.trim() || null } : {}),
-              ...(patch.aspectRatio !== undefined ? { aspectRatio: patch.aspectRatio.trim() || null } : {}),
-              ...(patch.maxFileSizeMb !== undefined
-                ? { maxFileSizeMb: Number.parseInt(patch.maxFileSizeMb, 10) || 50 }
+              ...(patch.resolution !== undefined
+                ? { resolution: patch.resolution.trim() || null }
                 : {}),
-              ...(patch.allowedFileTypes !== undefined ? { allowedFileTypes: allowed } : {}),
+              ...(patch.aspectRatio !== undefined
+                ? { aspectRatio: patch.aspectRatio.trim() || null }
+                : {}),
+              ...(patch.maxFileSizeMb !== undefined
+                ? {
+                    maxFileSizeMb:
+                      Number.parseInt(patch.maxFileSizeMb, 10) || 50,
+                  }
+                : {}),
+              ...(patch.allowedFileTypes !== undefined
+                ? { allowedFileTypes: allowed }
+                : {}),
               ...(patch.designGuidelineNotes !== undefined
                 ? { notes: patch.designGuidelineNotes.trim() || null }
                 : {}),
@@ -1025,7 +1119,9 @@ export class AdminReviewService {
                 billboardId: current.id,
                 documentType: doc.docType,
                 documentNumber:
-                  doc.docType === "municipal_license" ? licenseNumber || null : null,
+                  doc.docType === "municipal_license"
+                    ? licenseNumber || null
+                    : null,
                 fileUrl: doc.url,
                 status: DocumentStatus.pending,
                 expiresAt,
@@ -1034,13 +1130,20 @@ export class AdminReviewService {
           }
         }
         // License metadata edits without a replacement file.
-        if (licenseChanged && !docUploads.some((d) => d.docType === "municipal_license")) {
+        if (
+          licenseChanged &&
+          !docUploads.some((d) => d.docType === "municipal_license")
+        ) {
           if (municipalDoc) {
             await tx.verificationDocument.update({
               where: { id: municipalDoc.id },
               data: {
-                ...(licenseNumber !== undefined ? { documentNumber: licenseNumber || null } : {}),
-                ...(licenseExpiry ? { expiresAt: new Date(licenseExpiry) } : {}),
+                ...(licenseNumber !== undefined
+                  ? { documentNumber: licenseNumber || null }
+                  : {}),
+                ...(licenseExpiry
+                  ? { expiresAt: new Date(licenseExpiry) }
+                  : {}),
               },
             });
           } else if (licenseNumber) {
@@ -1064,7 +1167,9 @@ export class AdminReviewService {
         ) {
           await tx.verificationDocument.update({
             where: { id: structuralDoc.id },
-            data: { expiresAt: structuralExpiry ? new Date(structuralExpiry) : null },
+            data: {
+              expiresAt: structuralExpiry ? new Date(structuralExpiry) : null,
+            },
           });
         }
 

@@ -9,10 +9,7 @@ import {
 } from "@/lib/billboard-api";
 import type { Billboard } from "@/lib/billboards";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const PAGE_SIZE = 6;
 const FETCH_TIMEOUT_MS = 8000;

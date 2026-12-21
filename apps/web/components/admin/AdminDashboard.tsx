@@ -144,8 +144,7 @@ export function AdminDashboard() {
     },
     {
       title: "Payments and commissions",
-      description:
-        "Process payouts and track platform commission earnings.",
+      description: "Process payouts and track platform commission earnings.",
       badgeLabel: badge(stats?.pendingPayouts, "pending"),
       badgeClassName: "bg-[#fff1d7] text-[#754712]",
       icon: CreditCard,
@@ -154,8 +153,7 @@ export function AdminDashboard() {
     },
     {
       title: "Disputes and Refunds",
-      description:
-        "Resolve disputed bookings and manage refund requests.",
+      description: "Resolve disputed bookings and manage refund requests.",
       badgeLabel: badge(stats?.disputedBookings, "open"),
       badgeClassName: "bg-[#fce8e8] text-[#8d2530]",
       icon: Scale,
@@ -164,8 +162,7 @@ export function AdminDashboard() {
     },
     {
       title: "Content and SEO",
-      description:
-        "Review flagged content and optimize marketplace pages.",
+      description: "Review flagged content and optimize marketplace pages.",
       badgeLabel: badge(stats?.contentIssues, "flagged"),
       badgeClassName: "bg-[#f5f5f5] text-[#525252]",
       icon: Search,
@@ -294,10 +291,7 @@ export function AdminDashboard() {
 
           {/* Preview access-error state — static tile per Figma */}
           <div className="flex min-h-[164px] flex-col items-center justify-center gap-2 rounded-[8px] border border-[#f5f5f5] bg-[#f5f5f5] p-4">
-            <Lock
-              className="h-5 w-5 text-[#737373]"
-              aria-hidden="true"
-            />
+            <Lock className="h-5 w-5 text-[#737373]" aria-hidden="true" />
             <p className="text-center text-sm leading-5 font-medium text-foreground">
               Preview access-error state
             </p>

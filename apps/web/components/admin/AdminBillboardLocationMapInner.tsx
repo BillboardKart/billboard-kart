@@ -34,7 +34,12 @@ export default function AdminBillboardLocationMapInner({
       doubleClickZoom={false}
       dragging={false}
       className="h-full w-full"
-      style={{ height: "100%", width: "100%", background: "#f5f5f5", zIndex: 0 }}
+      style={{
+        height: "100%",
+        width: "100%",
+        background: "#f5f5f5",
+        zIndex: 0,
+      }}
     >
       <TileLayer attribution={CARTO_ATTRIBUTION} url={getCartoTileUrl()} />
       <Marker position={[latitude, longitude]} icon={pinIcon} />

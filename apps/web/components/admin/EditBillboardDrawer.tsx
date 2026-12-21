@@ -25,11 +25,27 @@ import { cn } from "@/lib/utils";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 const DOC_FIELDS = [
-  { key: "municipalLicense", label: "Municipal license", docType: "municipal_license" },
-  { key: "proofOfOwnership", label: "Proof of ownership", docType: "ownership_proof" },
+  {
+    key: "municipalLicense",
+    label: "Municipal license",
+    docType: "municipal_license",
+  },
+  {
+    key: "proofOfOwnership",
+    label: "Proof of ownership",
+    docType: "ownership_proof",
+  },
   { key: "nocCertificate", label: "NOC certificate", docType: "noc" },
-  { key: "structuralCertificate", label: "Structural certificate", docType: "structural_certificate" },
-  { key: "gstCertificate", label: "GST certificate", docType: "gst_certificate" },
+  {
+    key: "structuralCertificate",
+    label: "Structural certificate",
+    docType: "structural_certificate",
+  },
+  {
+    key: "gstCertificate",
+    label: "GST certificate",
+    docType: "gst_certificate",
+  },
 ] as const;
 
 type DocFieldKey = (typeof DOC_FIELDS)[number]["key"];
@@ -142,9 +158,12 @@ export function EditBillboardDrawer({
           peakHours: edit.peakHours,
           vehiclePedestrianMix: edit.vehiclePedestrianMix,
           dailyReach: edit.dailyReach != null ? String(edit.dailyReach) : "",
-          monthlyRate: billboard.monthlyPrice ? String(billboard.monthlyPrice) : "",
+          monthlyRate: billboard.monthlyPrice
+            ? String(billboard.monthlyPrice)
+            : "",
           minBookingDuration: edit.minBookingDuration,
-          printingCost: edit.printingCost != null ? String(edit.printingCost) : "",
+          printingCost:
+            edit.printingCost != null ? String(edit.printingCost) : "",
           propertyOwnerDetails: edit.propertyOwnerDetails,
           formatType:
             typeof attributes.formatType === "string"
@@ -169,7 +188,9 @@ export function EditBillboardDrawer({
       .catch((err: unknown) => {
         if (!cancelled) {
           setLoadError(
-            err instanceof Error ? err.message : "Could not load this billboard.",
+            err instanceof Error
+              ? err.message
+              : "Could not load this billboard.",
           );
         }
       })
@@ -310,7 +331,9 @@ export function EditBillboardDrawer({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="edit-description">Description / visibility notes</Label>
+                  <Label htmlFor="edit-description">
+                    Description / visibility notes
+                  </Label>
                   <Textarea
                     id="edit-description"
                     rows={3}
@@ -324,7 +347,9 @@ export function EditBillboardDrawer({
                     id="edit-type"
                     className={selectClass}
                     value={fields.billboardTypeCode ?? ""}
-                    onChange={(e) => setField("billboardTypeCode", e.target.value)}
+                    onChange={(e) =>
+                      setField("billboardTypeCode", e.target.value)
+                    }
                   >
                     {types.map((type) => (
                       <option key={type.id} value={type.code}>
@@ -347,15 +372,30 @@ export function EditBillboardDrawer({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-width">Width (ft)</Label>
-                  <Input id="edit-width" inputMode="decimal" value={fields.widthFt ?? ""} onChange={(e) => setField("widthFt", e.target.value)} />
+                  <Input
+                    id="edit-width"
+                    inputMode="decimal"
+                    value={fields.widthFt ?? ""}
+                    onChange={(e) => setField("widthFt", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-height">Height (ft)</Label>
-                  <Input id="edit-height" inputMode="decimal" value={fields.heightFt ?? ""} onChange={(e) => setField("heightFt", e.target.value)} />
+                  <Input
+                    id="edit-height"
+                    inputMode="decimal"
+                    value={fields.heightFt ?? ""}
+                    onChange={(e) => setField("heightFt", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-traffic-side">Traffic side</Label>
-                  <select id="edit-traffic-side" className={selectClass} value={fields.trafficSide ?? ""} onChange={(e) => setField("trafficSide", e.target.value)}>
+                  <select
+                    id="edit-traffic-side"
+                    className={selectClass}
+                    value={fields.trafficSide ?? ""}
+                    onChange={(e) => setField("trafficSide", e.target.value)}
+                  >
                     <option value="">Select</option>
                     <option value="Left">Left</option>
                     <option value="Right">Right</option>
@@ -364,23 +404,50 @@ export function EditBillboardDrawer({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-facing">Facing direction</Label>
-                  <Input id="edit-facing" value={fields.facingDirection ?? ""} onChange={(e) => setField("facingDirection", e.target.value)} placeholder="e.g. North" />
+                  <Input
+                    id="edit-facing"
+                    value={fields.facingDirection ?? ""}
+                    onChange={(e) =>
+                      setField("facingDirection", e.target.value)
+                    }
+                    placeholder="e.g. North"
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-road-type">Road type</Label>
-                  <Input id="edit-road-type" value={fields.roadType ?? ""} onChange={(e) => setField("roadType", e.target.value)} placeholder="e.g. Highway" />
+                  <Input
+                    id="edit-road-type"
+                    value={fields.roadType ?? ""}
+                    onChange={(e) => setField("roadType", e.target.value)}
+                    placeholder="e.g. Highway"
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-peak">Peak hours</Label>
-                  <Input id="edit-peak" value={fields.peakHours ?? ""} onChange={(e) => setField("peakHours", e.target.value)} />
+                  <Input
+                    id="edit-peak"
+                    value={fields.peakHours ?? ""}
+                    onChange={(e) => setField("peakHours", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-daily">Daily reach</Label>
-                  <Input id="edit-daily" inputMode="numeric" value={fields.dailyReach ?? ""} onChange={(e) => setField("dailyReach", e.target.value)} />
+                  <Input
+                    id="edit-daily"
+                    inputMode="numeric"
+                    value={fields.dailyReach ?? ""}
+                    onChange={(e) => setField("dailyReach", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-mix">Vehicle / pedestrian mix</Label>
-                  <Input id="edit-mix" value={fields.vehiclePedestrianMix ?? ""} onChange={(e) => setField("vehiclePedestrianMix", e.target.value)} />
+                  <Input
+                    id="edit-mix"
+                    value={fields.vehiclePedestrianMix ?? ""}
+                    onChange={(e) =>
+                      setField("vehiclePedestrianMix", e.target.value)
+                    }
+                  />
                 </div>
               </div>
             </Section>
@@ -389,31 +456,60 @@ export function EditBillboardDrawer({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-city">City</Label>
-                  <select id="edit-city" className={selectClass} value={fields.cityId ?? ""} onChange={(e) => setField("cityId", e.target.value)}>
+                  <select
+                    id="edit-city"
+                    className={selectClass}
+                    value={fields.cityId ?? ""}
+                    onChange={(e) => setField("cityId", e.target.value)}
+                  >
                     {cities.map((city) => (
-                      <option key={city.id} value={city.id}>{city.label}</option>
+                      <option key={city.id} value={city.id}>
+                        {city.label}
+                      </option>
                     ))}
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-area">Area / locality</Label>
-                  <Input id="edit-area" value={fields.area ?? ""} onChange={(e) => setField("area", e.target.value)} />
+                  <Input
+                    id="edit-area"
+                    value={fields.area ?? ""}
+                    onChange={(e) => setField("area", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label htmlFor="edit-landmark">Landmark</Label>
-                  <Input id="edit-landmark" value={fields.landmark ?? ""} onChange={(e) => setField("landmark", e.target.value)} />
+                  <Input
+                    id="edit-landmark"
+                    value={fields.landmark ?? ""}
+                    onChange={(e) => setField("landmark", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label htmlFor="edit-maps">Google Maps link</Label>
-                  <Input id="edit-maps" value={fields.mapsLink ?? ""} onChange={(e) => setField("mapsLink", e.target.value)} />
+                  <Input
+                    id="edit-maps"
+                    value={fields.mapsLink ?? ""}
+                    onChange={(e) => setField("mapsLink", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-lat">Latitude</Label>
-                  <Input id="edit-lat" inputMode="decimal" value={fields.latitude ?? ""} onChange={(e) => setField("latitude", e.target.value)} />
+                  <Input
+                    id="edit-lat"
+                    inputMode="decimal"
+                    value={fields.latitude ?? ""}
+                    onChange={(e) => setField("latitude", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-lng">Longitude</Label>
-                  <Input id="edit-lng" inputMode="decimal" value={fields.longitude ?? ""} onChange={(e) => setField("longitude", e.target.value)} />
+                  <Input
+                    id="edit-lng"
+                    inputMode="decimal"
+                    value={fields.longitude ?? ""}
+                    onChange={(e) => setField("longitude", e.target.value)}
+                  />
                 </div>
               </div>
             </Section>
@@ -422,15 +518,33 @@ export function EditBillboardDrawer({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-rate">Monthly rate (₹)</Label>
-                  <Input id="edit-rate" inputMode="decimal" value={fields.monthlyRate ?? ""} onChange={(e) => setField("monthlyRate", e.target.value)} />
+                  <Input
+                    id="edit-rate"
+                    inputMode="decimal"
+                    value={fields.monthlyRate ?? ""}
+                    onChange={(e) => setField("monthlyRate", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-printing">Printing cost (₹)</Label>
-                  <Input id="edit-printing" inputMode="decimal" value={fields.printingCost ?? ""} onChange={(e) => setField("printingCost", e.target.value)} />
+                  <Input
+                    id="edit-printing"
+                    inputMode="decimal"
+                    value={fields.printingCost ?? ""}
+                    onChange={(e) => setField("printingCost", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="edit-duration">Minimum booking duration</Label>
-                  <Input id="edit-duration" value={fields.minBookingDuration ?? ""} onChange={(e) => setField("minBookingDuration", e.target.value)} />
+                  <Label htmlFor="edit-duration">
+                    Minimum booking duration
+                  </Label>
+                  <Input
+                    id="edit-duration"
+                    value={fields.minBookingDuration ?? ""}
+                    onChange={(e) =>
+                      setField("minBookingDuration", e.target.value)
+                    }
+                  />
                 </div>
                 <div className="flex items-end gap-2 pb-1">
                   <input
@@ -443,8 +557,17 @@ export function EditBillboardDrawer({
                   <Label htmlFor="edit-available">Available for booking</Label>
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="edit-property-owner">Property owner details</Label>
-                  <Textarea id="edit-property-owner" rows={2} value={fields.propertyOwnerDetails ?? ""} onChange={(e) => setField("propertyOwnerDetails", e.target.value)} />
+                  <Label htmlFor="edit-property-owner">
+                    Property owner details
+                  </Label>
+                  <Textarea
+                    id="edit-property-owner"
+                    rows={2}
+                    value={fields.propertyOwnerDetails ?? ""}
+                    onChange={(e) =>
+                      setField("propertyOwnerDetails", e.target.value)
+                    }
+                  />
                 </div>
               </div>
             </Section>
@@ -452,7 +575,9 @@ export function EditBillboardDrawer({
             <Section title="Photos">
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {images.map((image) => {
-                  const removed = image.id ? removedIds.includes(image.id) : false;
+                  const removed = image.id
+                    ? removedIds.includes(image.id)
+                    : false;
                   return (
                     <figure key={image.id ?? image.url} className="relative">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -468,14 +593,20 @@ export function EditBillboardDrawer({
                         <button
                           type="button"
                           onClick={() => toggleRemoved(image.id as string)}
-                          aria-label={removed ? "Restore photo" : "Remove photo"}
+                          aria-label={
+                            removed ? "Restore photo" : "Remove photo"
+                          }
                           className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       )}
                       <figcaption className="mt-1 text-center text-xs text-muted-foreground">
-                        {removed ? "Will be removed" : image.isPrimary ? "Primary" : ""}
+                        {removed
+                          ? "Will be removed"
+                          : image.isPrimary
+                            ? "Primary"
+                            : ""}
                       </figcaption>
                     </figure>
                   );
@@ -488,11 +619,14 @@ export function EditBillboardDrawer({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
-                  onChange={(e) => setNewPhotos(Array.from(e.target.files ?? []))}
+                  onChange={(e) =>
+                    setNewPhotos(Array.from(e.target.files ?? []))
+                  }
                 />
                 {newPhotos.length > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    {newPhotos.length} new photo{newPhotos.length === 1 ? "" : "s"} selected
+                    {newPhotos.length} new photo
+                    {newPhotos.length === 1 ? "" : "s"} selected
                   </p>
                 )}
               </div>
@@ -502,30 +636,64 @@ export function EditBillboardDrawer({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-format">Format type</Label>
-                  <select id="edit-format" className={selectClass} value={fields.formatType ?? "static"} onChange={(e) => setField("formatType", e.target.value)}>
+                  <select
+                    id="edit-format"
+                    className={selectClass}
+                    value={fields.formatType ?? "static"}
+                    onChange={(e) => setField("formatType", e.target.value)}
+                  >
                     <option value="static">Static</option>
                     <option value="digital">Digital</option>
                   </select>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-resolution">Resolution</Label>
-                  <Input id="edit-resolution" value={fields.resolution ?? ""} onChange={(e) => setField("resolution", e.target.value)} placeholder="e.g. 300 DPI or 1920×1080" />
+                  <Input
+                    id="edit-resolution"
+                    value={fields.resolution ?? ""}
+                    onChange={(e) => setField("resolution", e.target.value)}
+                    placeholder="e.g. 300 DPI or 1920×1080"
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-aspect">Aspect ratio</Label>
-                  <Input id="edit-aspect" value={fields.aspectRatio ?? ""} onChange={(e) => setField("aspectRatio", e.target.value)} />
+                  <Input
+                    id="edit-aspect"
+                    value={fields.aspectRatio ?? ""}
+                    onChange={(e) => setField("aspectRatio", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-max-size">Max file size (MB)</Label>
-                  <Input id="edit-max-size" inputMode="numeric" value={fields.maxFileSizeMb ?? ""} onChange={(e) => setField("maxFileSizeMb", e.target.value)} />
+                  <Input
+                    id="edit-max-size"
+                    inputMode="numeric"
+                    value={fields.maxFileSizeMb ?? ""}
+                    onChange={(e) => setField("maxFileSizeMb", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="edit-allowed">Allowed file types (comma separated)</Label>
-                  <Input id="edit-allowed" value={fields.allowedFileTypes ?? ""} onChange={(e) => setField("allowedFileTypes", e.target.value)} />
+                  <Label htmlFor="edit-allowed">
+                    Allowed file types (comma separated)
+                  </Label>
+                  <Input
+                    id="edit-allowed"
+                    value={fields.allowedFileTypes ?? ""}
+                    onChange={(e) =>
+                      setField("allowedFileTypes", e.target.value)
+                    }
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label htmlFor="edit-notes">Guideline notes</Label>
-                  <Textarea id="edit-notes" rows={2} value={fields.designGuidelineNotes ?? ""} onChange={(e) => setField("designGuidelineNotes", e.target.value)} />
+                  <Textarea
+                    id="edit-notes"
+                    rows={2}
+                    value={fields.designGuidelineNotes ?? ""}
+                    onChange={(e) =>
+                      setField("designGuidelineNotes", e.target.value)
+                    }
+                  />
                 </div>
               </div>
             </Section>
@@ -534,9 +702,16 @@ export function EditBillboardDrawer({
               {detail.verificationDocuments.length > 0 && (
                 <ul className="mb-4 divide-y divide-border rounded-lg border border-border">
                   {detail.verificationDocuments.map((doc) => (
-                    <li key={doc.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                      <span className="text-foreground">{doc.documentType}</span>
-                      <span className="text-muted-foreground capitalize">{doc.status}</span>
+                    <li
+                      key={doc.id}
+                      className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                    >
+                      <span className="text-foreground">
+                        {doc.documentType}
+                      </span>
+                      <span className="text-muted-foreground capitalize">
+                        {doc.status}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -544,15 +719,35 @@ export function EditBillboardDrawer({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-license-number">License number</Label>
-                  <Input id="edit-license-number" value={fields.licenseNumber ?? ""} onChange={(e) => setField("licenseNumber", e.target.value)} />
+                  <Input
+                    id="edit-license-number"
+                    value={fields.licenseNumber ?? ""}
+                    onChange={(e) => setField("licenseNumber", e.target.value)}
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="edit-license-expiry">License expiry</Label>
-                  <Input id="edit-license-expiry" type="date" value={fields.licenseExpiryDate ?? ""} onChange={(e) => setField("licenseExpiryDate", e.target.value)} />
+                  <Input
+                    id="edit-license-expiry"
+                    type="date"
+                    value={fields.licenseExpiryDate ?? ""}
+                    onChange={(e) =>
+                      setField("licenseExpiryDate", e.target.value)
+                    }
+                  />
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="edit-structural-expiry">Structural certificate expiry</Label>
-                  <Input id="edit-structural-expiry" type="date" value={fields.structuralCertificateExpiry ?? ""} onChange={(e) => setField("structuralCertificateExpiry", e.target.value)} />
+                  <Label htmlFor="edit-structural-expiry">
+                    Structural certificate expiry
+                  </Label>
+                  <Input
+                    id="edit-structural-expiry"
+                    type="date"
+                    value={fields.structuralCertificateExpiry ?? ""}
+                    onChange={(e) =>
+                      setField("structuralCertificateExpiry", e.target.value)
+                    }
+                  />
                 </div>
                 {DOC_FIELDS.map((docField) => (
                   <div key={docField.key} className="flex flex-col gap-1.5">
@@ -581,7 +776,10 @@ export function EditBillboardDrawer({
 
             {error && (
               <p className="flex items-center gap-2 text-sm text-[#c10007]">
-                <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <TriangleAlert
+                  className="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 {error}
               </p>
             )}
