@@ -23,6 +23,7 @@ import {
   uploadVerificationDoc,
   deleteStorageFiles,
 } from "@/src/lib/storage";
+import { deriveEffectiveStatus } from "@/src/modules/billboard/billboard.status";
 
 // Helpers
 
@@ -108,7 +109,9 @@ function parseMapsLinkCoords(
     for (const key of ["q", "ll", "query", "destination"]) {
       const value = url.searchParams.get(key);
       if (!value) continue;
-      const coordMatch = value.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);
+      const coordMatch = value.match(
+        /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/,
+      );
       if (!coordMatch) continue;
       const coord = toValidCoord(
         Number.parseFloat(coordMatch[1] ?? ""),
@@ -320,6 +323,7 @@ export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
     heightFt: item.heightFt,
     lifecycleStatus: item.lifecycleStatus,
     quickStatus: item.quickStatus,
+    effectiveStatus: deriveEffectiveStatus(item.quickStatus, item.bookingItems),
     illumination: item.illumination,
     dailyReach: item.dailyReach,
     ratingAvg: item.ratingAvg,

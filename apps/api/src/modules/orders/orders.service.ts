@@ -5,7 +5,16 @@ import {
   BookingStatus,
   PaymentStatus,
   BillboardLifecycleStatus,
+  BillboardQuickStatus,
 } from "@repo/database";
+import {
+  TAX_RATE,
+  calculateOrderTotals,
+  parseMinBookingDays,
+  proratedSubtotal,
+  rentalDays,
+  weeklyPriceFromMonthly,
+} from "@repo/pricing";
 import type { CreateOrderInput, ProcessPaymentInput } from "./orders.types";
 
 export class OrderService {
@@ -13,65 +22,58 @@ export class OrderService {
    * Create a new order with booking items
    * Order and booking items are automatically confirmed (no payment required for now)
    */
-  static async createOrder(
-    advertiserId: string,
-    input: CreateOrderInput,
-  ) {
-    const { items, currencyCode } = input;
+  static async createOrder(advertiserId: string, input: CreateOrderInput) {
+    const { items } = input;
 
-    // Validate date ranges and reject past / inverted ranges before touching inventory.
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    // Validate date ranges (date-only, inclusive) before touching inventory.
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
     for (const item of items) {
-      const start = new Date(item.startDate);
-      const end = new Date(item.endDate);
-      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      const start = item.startDate.slice(0, 10);
+      const end = item.endDate.slice(0, 10);
+      if (!DATE_ONLY.test(start) || !DATE_ONLY.test(end)) {
         throw new Error("Invalid start or end date");
       }
       if (end < start) {
         throw new Error("End date must be on or after the start date");
+      }
+      if (rentalDays(start, end) === 0) {
+        throw new Error("Invalid start or end date");
       }
       if (start < today) {
         throw new Error("Start date cannot be in the past");
       }
     }
 
-    // Calculate totals
-    let subtotal = 0;
-    const bookingItemsData = items.map((item) => {
-      const lineSubtotal = item.unitPrice;
-      subtotal += lineSubtotal;
-      return {
-        billboardId: item.billboardId, // Frontend sends the billboard UUID
-        ownerId: "", // Will be fetched from billboard
-        startDate: new Date(item.startDate),
-        endDate: new Date(item.endDate),
-        rateType: item.rateType,
-        currencyCode,
-        unitPrice: item.unitPrice,
-        lineSubtotal,
-        status: BookingStatus.confirmed, // Auto-confirm without payment
-      };
-    });
-
-    // Fetch billboards by their UUID (the API contract: billboardId is a UUID)
+    // Fetch billboards by UUID with the data pricing/validation needs.
+    // Pricing is recomputed server-side from the persisted monthly rate;
+    // the client-sent unitPrice is never trusted for totals.
     const billboards = await prisma.billboard.findMany({
       where: {
         id: { in: items.map((i) => i.billboardId) },
       },
       select: {
         id: true,
-        slug: true,
+        name: true,
         ownerId: true,
         lifecycleStatus: true,
+        quickStatus: true,
+        minBookingDuration: true,
         deletedAt: true,
+        pricing: {
+          where: { effectiveTo: null },
+          select: { pricePerMonth: true, currencyCode: true },
+          take: 1,
+        },
       },
     });
 
     const billboardMap = new Map(billboards.map((b) => [b.id, b]));
 
-    // Resolve owner IDs (billboardId is already the UUID the client sent)
-    bookingItemsData.forEach((item) => {
+    let currencyCode: string | null = null;
+    const bookingItemsData = items.map((item) => {
       const billboard = billboardMap.get(item.billboardId);
       if (!billboard) {
         throw new Error(`Billboard not found: ${item.billboardId}`);
@@ -86,20 +88,66 @@ export class OrderService {
           `Billboard is not available for booking: ${item.billboardId}`,
         );
       }
-      item.ownerId = billboard.ownerId;
+      if (billboard.quickStatus === BillboardQuickStatus.maintenance) {
+        throw new Error(
+          `Billboard is under maintenance and cannot be booked: ${item.billboardId}`,
+        );
+      }
+
+      const pricing = billboard.pricing[0];
+      const monthlyPrice = pricing ? Number(pricing.pricePerMonth) : 0;
+      if (!pricing || !(monthlyPrice > 0)) {
+        throw new Error(`Billboard has no valid pricing: ${item.billboardId}`);
+      }
+      if (currencyCode === null) {
+        currencyCode = pricing.currencyCode;
+      } else if (currencyCode !== pricing.currencyCode) {
+        throw new Error(
+          "All billboards in an order must share the same currency",
+        );
+      }
+
+      const days = rentalDays(item.startDate, item.endDate);
+      const minBookingDays = parseMinBookingDays(billboard.minBookingDuration);
+      if (minBookingDays !== null && days < minBookingDays) {
+        throw new Error(
+          `Minimum booking duration for ${billboard.name} is ${billboard.minBookingDuration} (${minBookingDays} days)`,
+        );
+      }
+
+      const unitPrice = weeklyPriceFromMonthly(monthlyPrice);
+      return {
+        billboardId: item.billboardId,
+        ownerId: billboard.ownerId,
+        startDate: new Date(item.startDate),
+        endDate: new Date(item.endDate),
+        rateType: item.rateType,
+        currencyCode: pricing.currencyCode,
+        unitPrice,
+        lineSubtotal: proratedSubtotal(unitPrice, days),
+        days,
+        status: BookingStatus.confirmed, // Auto-confirm without payment
+      };
     });
 
-    // Calculate tax and fees (simplified for now)
-    const taxPercentage = 0.085;
-    const taxAmount = subtotal * taxPercentage;
-    const serviceFeeAmount = 120; // Fixed service fee
-    const totalAmount = subtotal + taxAmount + serviceFeeAmount;
+    const totals = calculateOrderTotals(
+      bookingItemsData.map((item) => ({
+        weeklyPrice: item.unitPrice,
+        days: item.days,
+      })),
+    );
+    const orderCurrencyCode = currencyCode ?? input.currencyCode;
+    const taxPercentage = TAX_RATE;
+    const taxAmount = totals.taxAmount;
+    const serviceFeeAmount = totals.serviceFeeAmount;
+    const subtotal = totals.subtotalAmount;
+    const totalAmount = totals.totalAmount;
 
     // Create order with booking items (auto-confirmed without payment)
     const order = await prisma.order.create({
       data: {
         advertiser: { connect: { id: advertiserId } },
-        currency: { connect: { code: currencyCode } },
+        currency: { connect: { code: orderCurrencyCode } },
         subtotalAmount: subtotal,
         taxPercentage,
         taxAmount,

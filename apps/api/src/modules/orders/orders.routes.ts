@@ -1,11 +1,11 @@
 // api/src/modules/orders/orders.routes.ts
 import { Elysia, t } from "elysia";
-import { authPlugin, authorizeBusinessOperation } from "@/src/plugins/auth.plugin";
-import { OrderService } from "./orders.service";
 import {
-  CreateOrderSchema,
-  ProcessPaymentSchema,
-} from "./orders.types";
+  authPlugin,
+  authorizeBusinessOperation,
+} from "@/src/plugins/auth.plugin";
+import { OrderService } from "./orders.service";
+import { CreateOrderSchema, ProcessPaymentSchema } from "./orders.types";
 
 export const ordersRoutes = new Elysia({ prefix: "/orders" })
   .use(authPlugin)
@@ -27,10 +27,7 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
           set.status = 401;
           return { success: false, error: "Authentication required" };
         }
-        const order = await OrderService.createOrder(
-          authUser.id,
-          body as any,
-        );
+        const order = await OrderService.createOrder(authUser.id, body);
         return {
           success: true,
           data: order,
@@ -51,9 +48,20 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
             errorCode === "40P01" ||
             /deadlock detected/i.test(error.message));
 
+        const validationMessages = [
+          "not available for booking",
+          "cannot be booked",
+          "Minimum booking duration",
+          "has no valid pricing",
+          "Start date cannot be in the past",
+          "End date must be on or after the start date",
+          "Invalid start or end date",
+          "must share the same currency",
+          "Billboard not found",
+        ];
         if (
           error instanceof Error &&
-          error.message.includes("not available for booking")
+          validationMessages.some((message) => error.message.includes(message))
         ) {
           set.status = 400;
           return {
@@ -66,15 +74,15 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
           set.status = 409;
           return {
             success: false,
-            error:
-              "This billboard is already booked for the selected dates.",
+            error: "This billboard is already booked for the selected dates.",
           };
         }
 
         set.status = 500;
         return {
           success: false,
-          error: error instanceof Error ? error.message : "Failed to create order",
+          error:
+            error instanceof Error ? error.message : "Failed to create order",
         };
       }
     },
@@ -99,7 +107,7 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
         const result = await OrderService.processPayment({
           orderId: params.orderId,
           paymentMethodId: body.paymentMethodId,
-        } as any);
+        });
         return {
           success: true,
           data: result,
@@ -109,7 +117,10 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
         set.status = 400;
         return {
           success: false,
-          error: error instanceof Error ? error.message : "Payment processing failed",
+          error:
+            error instanceof Error
+              ? error.message
+              : "Payment processing failed",
         };
       }
     },
@@ -120,36 +131,34 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
       body: ProcessPaymentSchema,
     },
   )
-  .get(
-    "/my-rentals",
-    async ({ authUser, token, set }) => {
-      const authorization = await authorizeBusinessOperation(
-        authUser,
-        token,
-        "advertiser",
-      );
-      if (!authorization.allowed) {
-        set.status = authorization.status;
-        return { success: false, error: authorization.error };
-      }
+  .get("/my-rentals", async ({ authUser, token, set }) => {
+    const authorization = await authorizeBusinessOperation(
+      authUser,
+      token,
+      "advertiser",
+    );
+    if (!authorization.allowed) {
+      set.status = authorization.status;
+      return { success: false, error: authorization.error };
+    }
 
-      try {
-        if (!authUser?.id) {
-          set.status = 401;
-          return { success: false, error: "Authentication required" };
-        }
-        const orders = await OrderService.getAdvertiserOrders(authUser.id);
-        return {
-          success: true,
-          data: orders,
-        };
-      } catch (error) {
-        console.error("[Orders] Fetch rentals error:", error);
-        set.status = 500;
-        return {
-          success: false,
-          error: error instanceof Error ? error.message : "Failed to fetch rentals",
-        };
+    try {
+      if (!authUser?.id) {
+        set.status = 401;
+        return { success: false, error: "Authentication required" };
       }
-    },
-  );
+      const orders = await OrderService.getAdvertiserOrders(authUser.id);
+      return {
+        success: true,
+        data: orders,
+      };
+    } catch (error) {
+      console.error("[Orders] Fetch rentals error:", error);
+      set.status = 500;
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to fetch rentals",
+      };
+    }
+  });

@@ -110,6 +110,8 @@ export type BillboardListItem = {
   heightFt: unknown;
   lifecycleStatus: string;
   quickStatus: string;
+  /** Display status: maintenance, else booked when blocking bookings fully cover the current calendar month, else available. */
+  effectiveStatus: "available" | "booked" | "maintenance";
   illumination: boolean;
   dailyReach: number | null;
   ratingAvg: unknown;
@@ -123,7 +125,12 @@ export type BillboardListItem = {
     allowedFileTypes: string[];
     notes: string | null;
   } | null;
-  billboardType: { id: string; name: string; code: string; category: { name: string } };
+  billboardType: {
+    id: string;
+    name: string;
+    code: string;
+    category: { name: string };
+  };
   address: {
     neighborhood: string | null;
     landmark: string | null;

@@ -13,7 +13,7 @@ export const CreateOrderSchema = t.Object({
         t.Literal("monthly"),
         t.Literal("custom_range"),
       ]),
-      unitPrice: t.Number(),
+      unitPrice: t.Number({ minimum: 0 }),
     }),
   ),
   currencyCode: t.String({ minLength: 3, maxLength: 3 }),
