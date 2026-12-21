@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { getRoleHomePath } from "@/lib/auth/role-redirect";
 import { useUserStore } from "@/stores/user-store";
 
 /**
@@ -43,7 +44,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
           available to administrator accounts.
         </p>
         <Button asChild className="mt-6 rounded-sm">
-          <Link href="/">Go to home</Link>
+          <Link href={getRoleHomePath(user.primaryRole)}>
+            Go to your dashboard
+          </Link>
         </Button>
       </Card>
     );

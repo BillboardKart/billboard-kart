@@ -1,13 +1,15 @@
 "use client";
 
 import {
-  Bell,
+  CalendarCheck2,
+  ComputerIcon,
+  CreditCard,
   FileText,
+  ListChecks,
   LogOut,
-  MapPin,
+  Scale,
   Shield,
   Upload,
-  User,
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -22,8 +24,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getRoleHomePath } from "@/lib/auth/role-redirect";
 import { handleSignOut } from "@/lib/google-oauth/login";
 import { markInAppNavigation } from "@/lib/in-app-navigation";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/stores/user-store";
 
@@ -33,12 +37,16 @@ type AdminNavItem = {
   icon: LucideIcon;
 };
 
+/** Every destination stays inside /admin/* — no owner/advertiser routes. */
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { href: "/browse", label: "Browse", icon: MapPin },
-  { href: "/rentals", label: "My Rentals", icon: FileText },
-  { href: "/upload", label: "Upload", icon: Upload },
-  { href: "/account", label: "Account", icon: User },
   { href: "/admin", label: "Admin", icon: Shield },
+  { href: "/admin/my-inventory", label: "My Inventory", icon: ComputerIcon },
+  { href: "/admin/upload", label: "Upload", icon: Upload },
+  { href: "/admin/listings", label: "Listings", icon: ListChecks },
+  { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck2 },
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/disputes", label: "Disputes", icon: Scale },
+  { href: "/admin/content", label: "Content", icon: FileText },
 ];
 
 /**
@@ -72,16 +80,21 @@ export function AdminTopNav() {
       .map((part) => part[0]?.toUpperCase())
       .join("") || "U";
 
+  // Signed-in users land on their role home, never the public landing.
+  const homeHref = user?.authenticated
+    ? getRoleHomePath(user.primaryRole)
+    : "/";
+
   const isActive = (href: string) =>
     href === "/admin"
-      ? pathname === "/admin" || pathname?.startsWith("/admin/")
-      : pathname === href;
+      ? pathname === "/admin"
+      : pathname === href || pathname?.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 flex h-[65px] items-center justify-between gap-4 border-b border-[#e5e5e5] bg-background px-4 sm:px-6 lg:px-12">
       <div className="flex min-w-0 items-center gap-8">
         {/* Existing app logo — kept untouched per product decision. */}
-        <Link href="/" className="flex shrink-0 items-center gap-2">
+        <Link href={homeHref} className="flex shrink-0 items-center gap-2">
           <Image
             src="/logo.svg"
             alt="BillboardKart Logo"
@@ -121,13 +134,7 @@ export function AdminTopNav() {
       </div>
 
       <div className="flex shrink-0 items-center gap-4">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="grid place-items-center text-[#737373] transition hover:text-foreground"
-        >
-          <Bell className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <NotificationBell variant="bare" />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -146,15 +153,6 @@ export function AdminTopNav() {
                 {user?.email}
               </p>
             </div>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem asChild>
-              <Link href="/account" className="cursor-pointer">
-                <User className="mr-2 h-4 w-4" />
-                Profile
-              </Link>
-            </DropdownMenuItem>
 
             <DropdownMenuSeparator />
 
