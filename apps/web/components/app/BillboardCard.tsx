@@ -1,5 +1,5 @@
-import { Calendar, CheckCircle2, MapPin, Star } from "lucide-react";
-import type { Billboard } from "@/lib/billboards";
+import { CheckCircle2, MapPin, Star } from "lucide-react";
+import { getBillboardBadge, type Billboard } from "@/lib/billboards";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -9,92 +9,23 @@ interface BillboardCardProps {
   onClick?: () => void;
 }
 
-const statusStyle: Record<Billboard["status"], string> = {
+export const statusStyle: Record<Billboard["status"], string> = {
   available: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   booked: "bg-secondary text-muted-foreground ring-border",
   maintenance: "bg-amber-50 text-amber-700 ring-amber-200",
 };
-
-const statusLabel: Record<Billboard["status"], string> = {
-  available: "Available",
-  booked: "Booked",
-  maintenance: "Maintenance",
-};
-
-// Availability window used to determine Limited / Fully Booked badges.
-const AVAILABILITY_WINDOW_DAYS = 90;
-
-function startOfDay(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-/**
- * Determines the availability badge for a billboard based on its upcoming
- * inventory-blocking bookings within the next 90 days from today.
- * - "none": no upcoming bookings -> no badge (existing status badge applies)
- * - "limited": bookings exist but bookable dates remain
- * - "fully_booked": every date in the window is covered by a booking
- */
-function computeAvailability(bookings: Billboard["bookings"]): "none" | "limited" | "fully_booked" {
-  if (!bookings || bookings.length === 0) return "none";
-
-  const today = startOfDay(new Date());
-  const windowEnd = startOfDay(new Date(today));
-  windowEnd.setDate(today.getDate() + AVAILABILITY_WINDOW_DAYS);
-
-  const relevant = bookings.filter((b) => {
-    const start = startOfDay(new Date(b.startDate));
-    const end = startOfDay(new Date(b.endDate));
-    return end >= today && start <= windowEnd;
-  });
-  if (relevant.length === 0) return "none";
-
-  // Clip booking windows to the availability window and merge to detect full coverage.
-  const ONE_DAY = 86400000;
-  const intervals = relevant
-    .map((b) => ({
-      start: Math.max(startOfDay(new Date(b.startDate)).getTime(), today.getTime()),
-      end: Math.min(startOfDay(new Date(b.endDate)).getTime(), windowEnd.getTime()),
-    }))
-    .sort((a, b) => a.start - b.start);
-
-  // `cursor` is the first date still needing coverage (inclusive).
-  let cursor = today.getTime();
-  for (const iv of intervals) {
-    if (iv.end < cursor) continue; // already covered
-    if (iv.start > cursor) return "limited"; // a date before this interval is uncovered
-    cursor = iv.end + ONE_DAY;
-    if (cursor > windowEnd.getTime()) return "fully_booked";
-  }
-  return "limited";
-}
 
 export function BillboardCard({
   billboard,
   active,
   onClick,
 }: BillboardCardProps) {
-  const availability = computeAvailability(billboard.bookings);
-
-  // Mutually exclusive availability badge. Booking-based availability takes
-  // priority over the lifecycle status badge. When there are no upcoming
-  // bookings, fall back to the billboard's lifecycle status badge (including
-  // "Available").
-  let badgeLabel: string | null = null;
-  let badgeStyle = "";
-
-  if (availability === "limited") {
-    badgeLabel = "Limited Availability";
-    badgeStyle = "bg-amber-50 text-amber-700 ring-amber-200";
-  } else if (availability === "fully_booked") {
-    badgeLabel = "Fully Booked";
-    badgeStyle = "bg-gray-50 text-gray-700 ring-gray-200";
-  } else {
-    badgeLabel = statusLabel[billboard.status];
-    badgeStyle = statusStyle[billboard.status];
-  }
+  // Shared badge derivation: label/tone are gated on billboard.status —
+  // the single server-derived status (effectiveStatus) that also colours
+  // the map pin, so a grey card always means a grey pin.
+  const badge = getBillboardBadge(billboard);
+  const badgeLabel = badge.label;
+  const badgeStyle = statusStyle[badge.tone];
 
   return (
     <button
@@ -128,9 +59,6 @@ export function BillboardCard({
                 badgeStyle,
               )}
             >
-              {badgeLabel === "Limited Availability" && (
-                <Calendar className="h-3 w-3" />
-              )}
               {badgeLabel === "Available" && (
                 <CheckCircle2 className="h-3 w-3" />
               )}

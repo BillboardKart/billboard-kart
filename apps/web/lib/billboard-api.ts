@@ -1,12 +1,11 @@
 // lib/billboard-api.ts
 import { cache } from "react";
+import { weeklyPriceFromMonthly } from "@repo/pricing";
+
 import { getBillboard } from "@/lib/billboards";
 import type { Billboard, BillboardStatus } from "@/lib/billboards";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const PAGE_SIZE = 6;
 const FETCH_TIMEOUT_MS = 8000;
@@ -21,6 +20,13 @@ export interface BillboardApiListResponse {
   heightFt: unknown;
   lifecycleStatus: string;
   quickStatus: string;
+  /**
+   * Server-derived display status — the single source of truth for UI
+   * status (browse cards, preview card, map pins). Computed by
+   * deriveEffectiveStatus in apps/api; the web never falls back to
+   * quickStatus.
+   */
+  effectiveStatus: string;
   illumination: boolean;
   dailyReach: number | null;
   ratingAvg: unknown;
@@ -120,7 +126,7 @@ export function apiBillboardToBillboard(
   }));
   const primaryMedia = images[0] ?? null;
   const monthlyPrice = Number(item.pricing[0]?.pricePerMonth ?? 0) || 0;
-  const weeklyPrice = Math.round((monthlyPrice * 12) / 52);
+  const weeklyPrice = weeklyPriceFromMonthly(monthlyPrice);
   const address = item.address?.landmark?.trim();
   const tags = item.tags?.map((t) => t.label) ?? [];
 
@@ -132,7 +138,7 @@ export function apiBillboardToBillboard(
     city: item.address?.city?.name ?? "",
     neighborhood: item.address?.neighborhood ?? "",
     category: item.billboardType?.category?.name ?? "",
-    status: toStatus(item.quickStatus),
+    status: toStatus(item.effectiveStatus),
     size: cleanSize(item.sizeDisplay),
     type: item.billboardType?.name ?? "",
     monthlyPrice,
@@ -152,6 +158,7 @@ export function apiBillboardToBillboard(
     lat: item.address?.lat ?? 0,
     lng: item.address?.lng ?? 0,
     tags,
+    minBookingDuration: item.minBookingDuration ?? null,
     bookings: (item.bookings ?? []).map((b) => ({
       id: b.id,
       startDate: b.startDate,

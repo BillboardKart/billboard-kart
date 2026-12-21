@@ -10,7 +10,7 @@ import {
   useMap,
 } from "react-leaflet";
 import { useEffect } from "react";
-import type { Billboard } from "@/lib/billboards";
+import { BILLBOARD_STATUS_COLORS, type Billboard } from "@/lib/billboards";
 import { CARTO_ATTRIBUTION, getCartoTileUrl } from "@/lib/map";
 
 interface MapInnerProps {
@@ -24,20 +24,11 @@ function priceIcon(
   active: boolean,
   status: Billboard["status"],
 ) {
-  const bg = active
-    ? "var(--primary)"
-    : status === "booked"
-      ? "#ffffff"
-      : status === "maintenance"
-        ? "#fbbf24"
-        : "var(--primary)";
-  const color = active
-    ? "#fff"
-    : status === "booked"
-      ? "#111"
-      : status === "maintenance"
-        ? "#1a1a1a"
-        : "#fff";
+  // Status colour always wins (shared source: BILLBOARD_STATUS_COLORS,
+  // also read by the browse legend); selection is shown by the stronger
+  // shadow only.
+  const bg = BILLBOARD_STATUS_COLORS[status];
+  const color = status === "available" ? "#fff" : "#1a1a1a";
   const border = active
     ? "0 6px 24px rgba(242,84,45,0.4)"
     : "0 4px 14px rgba(0,0,0,0.18)";
@@ -96,9 +87,7 @@ export default function MapInner({
   activeId,
   onSelect,
 }: MapInnerProps) {
-  const firstValid = billboards.find((b) =>
-    isValidCoord(b.lat, b.lng),
-  );
+  const firstValid = billboards.find((b) => isValidCoord(b.lat, b.lng));
   const center: [number, number] = firstValid
     ? [firstValid.lat, firstValid.lng]
     : [40.762, -73.982];

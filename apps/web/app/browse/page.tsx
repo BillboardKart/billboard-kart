@@ -1,12 +1,13 @@
 "use client";
 
-import { BillboardCard } from "@/components/app/BillboardCard";
+import { BillboardCard, statusStyle } from "@/components/app/BillboardCard";
 import { MapView } from "@/components/app/MapView";
 import { TopNav } from "@/components/app/TopNav";
 import {
   fetchBillboardsPage,
   type BillboardsPageResult,
 } from "@/lib/billboard-api";
+import { BILLBOARD_STATUS_COLORS, getBillboardBadge } from "@/lib/billboards";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/stores/user-store";
 import {
@@ -20,27 +21,63 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
-export default function BrowsePage() {
+/**
+ * Filter, pagination, and view mode live in URL search params
+ * (?filter=&page=&view=) so router.back() from a billboard detail
+ * restores the exact previous list state, and links are shareable.
+ */
+function BrowsePageInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const user = useUserStore((state) => state.user);
   const isUserLoading = useUserStore((state) => state.isLoading);
 
-  const [filter, setFilter] = useState<string>("All");
+  const [filter, setFilter] = useState<string>(
+    () => searchParams.get("filter") ?? "All",
+  );
 
   const [result, setResult] = useState<BillboardsPageResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => {
+    const parsed = Number(searchParams.get("page"));
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+  });
 
   const [activeId, setActiveId] = useState<string>("");
-  const [view, setView] = useState<"list" | "map">("map");
+  const [view, setView] = useState<"list" | "map">(() =>
+    searchParams.get("view") === "list" ? "list" : "map",
+  );
 
-  const canBrowse =
-    user?.authenticated === true && user.isOnboarded === true;
+  const syncParams = (patch: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `/browse?${qs}` : "/browse", { scroll: false });
+  };
+
+  const onFilterChange = (next: string) => {
+    setFilter(next);
+    setPage(1);
+    syncParams({ filter: next === "All" ? null : next, page: null });
+  };
+  const onViewChange = (next: "list" | "map") => {
+    setView(next);
+    syncParams({ view: next === "map" ? null : next });
+  };
+  const onPageChange = (next: number) => {
+    setPage(next);
+    syncParams({ page: next <= 1 ? null : String(next) });
+  };
+
+  const canBrowse = user?.authenticated === true && user.isOnboarded === true;
 
   // Auth gate: only advertisers may browse inventory. Owners are redirected
   // to their inventory. Unauthenticated users go to login.
@@ -57,28 +94,25 @@ export default function BrowsePage() {
     }
   }, [isUserLoading, user, router]);
 
-  const loadPage = useCallback(
-    async (targetPage: number) => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const data = await fetchBillboardsPage(targetPage);
-        setResult(data);
-        setActiveId(data.billboards[0]?.id ?? "");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (err) {
-        setResult(null);
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load billboards. Please try again.",
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [],
-  );
+  const loadPage = useCallback(async (targetPage: number) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await fetchBillboardsPage(targetPage);
+      setResult(data);
+      setActiveId(data.billboards[0]?.id ?? "");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setResult(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load billboards. Please try again.",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (canBrowse) {
@@ -103,6 +137,7 @@ export default function BrowsePage() {
   );
 
   const active = filtered.find((b) => b.id === activeId) ?? filtered[0];
+  const activeBadge = active ? getBillboardBadge(active) : null;
 
   const pagination = result?.pagination;
   const headingCity = billboards[0]?.city;
@@ -141,7 +176,7 @@ export default function BrowsePage() {
           <div className="flex shrink-0 items-center gap-1 rounded-xl border border-border bg-card p-1">
             <button
               type="button"
-              onClick={() => setView("list")}
+              onClick={() => onViewChange("list")}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition",
                 view === "list"
@@ -153,7 +188,7 @@ export default function BrowsePage() {
             </button>
             <button
               type="button"
-              onClick={() => setView("map")}
+              onClick={() => onViewChange("map")}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition",
                 view === "map"
@@ -188,7 +223,7 @@ export default function BrowsePage() {
             <button
               key={c}
               type="button"
-              onClick={() => setFilter(c)}
+              onClick={() => onFilterChange(c)}
               className={cn(
                 "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition",
                 filter === c
@@ -251,7 +286,7 @@ export default function BrowsePage() {
                 {filter !== "All" && (
                   <button
                     type="button"
-                    onClick={() => setFilter("All")}
+                    onClick={() => onFilterChange("All")}
                     className="mt-2 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-secondary"
                   >
                     Clear filter
@@ -272,7 +307,7 @@ export default function BrowsePage() {
                     if (window.innerWidth < 1024) {
                       router.push(`/billboard/${b.id}`);
                     } else {
-                      setView("map");
+                      onViewChange("map");
                     }
                   }}
                 />
@@ -283,7 +318,7 @@ export default function BrowsePage() {
                 <button
                   type="button"
                   disabled={!pagination.hasPrev}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => onPageChange(Math.max(1, page - 1))}
                   className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition enabled:hover:bg-secondary disabled:cursor-not-allowed disabled:text-muted-foreground/50"
                 >
                   <ChevronLeft className="h-4 w-4" /> Prev
@@ -303,7 +338,7 @@ export default function BrowsePage() {
                 <button
                   type="button"
                   disabled={!pagination.hasNext}
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => onPageChange(page + 1)}
                   className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-foreground transition enabled:hover:bg-secondary disabled:cursor-not-allowed disabled:text-muted-foreground/50"
                 >
                   Next <ChevronRight className="h-4 w-4" />
@@ -318,15 +353,28 @@ export default function BrowsePage() {
               {/* Legend */}
               <div className="pointer-events-none absolute left-3 top-3 sm:left-4 sm:top-4 z-1000 flex flex-wrap items-center gap-2 sm:gap-4 rounded-full bg-background/90 px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium shadow-sm backdrop-blur">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-primary" />{" "}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      backgroundColor: BILLBOARD_STATUS_COLORS.available,
+                    }}
+                  />{" "}
                   Available
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/50" />{" "}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: BILLBOARD_STATUS_COLORS.booked }}
+                  />{" "}
                   Booked
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />{" "}
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{
+                      backgroundColor: BILLBOARD_STATUS_COLORS.maintenance,
+                    }}
+                  />{" "}
                   Maintenance
                 </span>
               </div>
@@ -338,7 +386,7 @@ export default function BrowsePage() {
               />
 
               {/* Preview Card */}
-              {active && (
+              {active && activeBadge && (
                 /* Kept mobile properties identical. Optimized max-height/padding for mobile screens */
                 <div className="pointer-events-auto absolute inset-x-2 bottom-2 sm:inset-x-4 sm:bottom-4 z-1000 rounded-xl border border-border bg-card p-2.5 sm:p-3 shadow-xl md:p-5 max-h-[60vh] sm:max-h-[70vh] overflow-y-auto">
                   <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 sm:gap-3 md:grid md:grid-cols-[120px_minmax(0,1fr)_auto] md:items-center md:gap-4">
@@ -356,8 +404,13 @@ export default function BrowsePage() {
                         <h3 className="truncate text-xs font-bold text-foreground sm:text-sm">
                           {active.name}
                         </h3>
-                        <span className="inline-block mt-0.5 rounded-sm bg-emerald-50 px-1.5 py-0.5 text-[9px] font-medium text-emerald-800 ring-1 ring-emerald-200">
-                          Available
+                        <span
+                          className={cn(
+                            "inline-block mt-0.5 rounded-sm px-1.5 py-0.5 text-[9px] font-medium ring-1",
+                            statusStyle[activeBadge.tone],
+                          )}
+                        >
+                          {activeBadge.label}
                         </span>
                       </div>
                     </div>
@@ -369,8 +422,13 @@ export default function BrowsePage() {
                           <h3 className="truncate text-base font-bold text-foreground">
                             {active.name}
                           </h3>
-                          <span className="rounded-xs bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800 ring-1 ring-emerald-200">
-                            Available
+                          <span
+                            className={cn(
+                              "rounded-xs px-2 py-0.5 text-[10px] font-medium ring-1",
+                              statusStyle[activeBadge.tone],
+                            )}
+                          >
+                            {activeBadge.label}
                           </span>
                         </div>
 
@@ -432,5 +490,23 @@ export default function BrowsePage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function BrowsePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background">
+          <TopNav />
+          <main className="mx-auto w-full max-w-350 px-4 py-6 sm:px-6 lg:px-10">
+            <div className="h-8 w-64 animate-pulse rounded-lg bg-secondary" />
+            <div className="mt-6 h-10 w-full animate-pulse rounded-xl bg-secondary" />
+          </main>
+        </div>
+      }
+    >
+      <BrowsePageInner />
+    </Suspense>
   );
 }

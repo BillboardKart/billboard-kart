@@ -30,6 +30,8 @@ export interface Billboard {
   lat: number;
   lng: number;
   tags: string[];
+  /** Owner-set minimum booking duration label, e.g. "1 month" (API only). */
+  minBookingDuration?: string | null;
   visibilityLabel?: string | null;
   designGuidelines?: {
     resolution: string | null;
@@ -44,6 +46,42 @@ export interface Billboard {
     endDate: string;
     status: string;
   }>;
+}
+
+export interface BillboardBadge {
+  label: "Available" | "Booked" | "Maintenance";
+  /** Status tone shared with the map pin: available / booked / maintenance. */
+  tone: BillboardStatus;
+}
+
+/**
+ * Badge labels for browse cards and the map preview card. A pure
+ * rendering of `billboard.status`, which the API derives server-side
+ * (effectiveStatus via deriveEffectiveStatus): maintenance wins, then
+ * booked (blocking bookings fully cover the current IST calendar month),
+ * else available. The client must never reinterpret status on its own.
+ */
+export function getBillboardBadge(
+  billboard: Pick<Billboard, "status">,
+): BillboardBadge {
+  if (billboard.status === "maintenance") {
+    return { label: "Maintenance", tone: "maintenance" };
+  }
+  if (billboard.status === "booked") {
+    return { label: "Booked", tone: "booked" };
+  }
+  return { label: "Available", tone: "available" };
+}
+
+/**
+ * Single source of truth for billboard status colours on the browse map:
+ * pins (MapInner) and the legend (browse page) both read this, so they
+ * can never drift apart.
+ */
+export const BILLBOARD_STATUS_COLORS: Record<BillboardStatus, string> = {
+  available: "var(--primary)",
+  booked: "#d4d4d8",
+  maintenance: "#fbbf24",
 };
 
 const img = (seed: string, w = 800, h = 600) =>
