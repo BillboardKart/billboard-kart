@@ -69,13 +69,15 @@ export function RentalsClient() {
       const orders = await fetchMyRentals();
 
       // Transform orders to rental format
-      const transformedRentals: Rental[] = orders.flatMap((order: any) =>
-        order.bookingItems.map((item: any) => ({
+      const transformedRentals: Rental[] = orders.flatMap((order) =>
+        order.bookingItems.map((item) => ({
           id: item.id,
           billboardId: item.billboard.id,
           name: item.billboard.name,
           city: "Location", // Will need to fetch from address relation
-          type: item.billboard.type?.code || "Digital",
+          // The API omits billboard.type today, so the fallback is what
+          // runs; cast keeps the union if the field is ever included.
+          type: (item.billboard.type?.code || "Digital") as Rental["type"],
           size: "Standard",
           status: item.status === "confirmed" ? "Live" : "Pending",
           ends: new Date(item.endDate).toLocaleDateString("en-US", {

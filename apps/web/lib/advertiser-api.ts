@@ -223,9 +223,32 @@ export async function processPayment(input: {
 }
 
 /**
+ * A booking item inside a rental order (GET /api/v1/orders/my-rentals).
+ * Dates are date-only ISO strings; Prisma Decimals serialize as strings.
+ */
+export interface RentalBookingItem {
+  id: string;
+  endDate: string;
+  status: string;
+  lineSubtotal: string;
+  billboard: {
+    id: string;
+    name: string;
+    /** Not included by the API today; optional so callers feature-detect. */
+    type?: { code?: string } | null;
+  };
+}
+
+/** A confirmed/completed order as returned by GET /api/v1/orders/my-rentals. */
+export interface RentalOrder {
+  id: string;
+  bookingItems: RentalBookingItem[];
+}
+
+/**
  * Fetch advertiser's rentals (confirmed orders)
  */
-export async function fetchMyRentals() {
+export async function fetchMyRentals(): Promise<RentalOrder[]> {
   const response = await advertiserFetch("/api/v1/orders/my-rentals");
 
   if (!response.ok) {
