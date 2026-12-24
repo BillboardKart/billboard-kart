@@ -269,13 +269,9 @@ export default function DocumentVerificationStep() {
                 updateField("contactPersonName", v)
               }
               contactPhone={form.contactPhone}
-              onContactPhoneChangeAction={(v) =>
-                updateField("contactPhone", v)
-              }
+              onContactPhoneChangeAction={(v) => updateField("contactPhone", v)}
               contactEmail={form.contactEmail}
-              onContactEmailChangeAction={(v) =>
-                updateField("contactEmail", v)
-              }
+              onContactEmailChangeAction={(v) => updateField("contactEmail", v)}
             />
           </DocVerificationCard>
         </div>

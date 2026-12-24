@@ -1,14 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  calculateOrderTotals,
+  parseMinBookingDays,
+  rentalDays,
+  rentalLineSubtotal,
+} from "@repo/pricing";
 import { Calendar, Check, MapPin, Plus, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TopNav } from "@/components/app/TopNav";
+import { BackButton } from "@/components/app/BackButton";
 // import { Stepper } from "@/components/app/Stepper";
 import { useResolveBillboards } from "@/lib/use-resolve-billboards";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/utils";
+import { createOrder } from "@/lib/advertiser-api";
 
 // const STEPS = [
 //   { label: "Select Billboards" },
@@ -17,49 +26,139 @@ import { cn } from "@/lib/utils";
 //   { label: "Review Contract" },
 // ];
 
-const TAX_RATE = 0.085;
+function formatRentalPeriod(start: string, end: string): string {
+  const fmt = (value: string, opts: Intl.DateTimeFormatOptions) => {
+    const [y, m, d] = value.slice(0, 10).split("-").map(Number);
+    if (!y) return value;
+    return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString("en-US", opts);
+  };
+  return `${fmt(start, { month: "short", day: "numeric" })} – ${fmt(end, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })}`;
+}
 
 export default function ReviewClient() {
   const router = useRouter();
-  const params = useParams();
   const selection = useSelection();
 
-  // Safely extract an ID from the URL if this page is nested dynamically
-  const urlBillboardId = params?.id as string | undefined;
-
-  const items =
-    selection.items.length > 0
-      ? selection.items
-      : [
-          {
-            id: urlBillboardId || "sunset-blvd-digital",
-            startDate: "",
-            endDate: "",
-          },
-          { id: "downtown-led-hub", startDate: "", endDate: "" },
-        ];
+  const items = selection.items;
 
   const resolve = useResolveBillboards(items.map((it) => it.id));
 
-  // Dummy data first, live API for ids the dummy dataset doesn't know
-  const billboards = items
-    .map((it) => resolve(it.id))
-    .filter((b): b is NonNullable<typeof b> => Boolean(b));
+  // Keep each billboard paired with its own selected dates.
+  // Dummy data first, live API for ids the dummy dataset doesn't know.
+  const lines = items.flatMap((item) => {
+    const billboard = resolve(item.id);
+    return billboard ? [{ billboard, item }] : [];
+  });
+  const billboards = lines.map((line) => line.billboard);
 
-  const subtotal = billboards.reduce((sum, b) => sum + b.weeklyPrice, 0);
-  const tax = +(subtotal * TAX_RATE).toFixed(2);
-  const total = subtotal + tax;
+  const {
+    subtotalAmount: subtotal,
+    taxAmount: tax,
+    serviceFeeAmount: serviceFee,
+    totalAmount: total,
+  } = calculateOrderTotals(
+    lines.map((line) => ({
+      weeklyPrice: line.billboard.weeklyPrice,
+      days: rentalDays(line.item.startDate, line.item.endDate),
+    })),
+  );
+
+  const uploadBackTarget = items[0]?.id
+    ? `/billboard/${items[0].id}/upload`
+    : "/browse";
 
   const [confirming, setConfirming] = useState(false);
   const [selectedCard, setSelectedCard] = useState<"visa" | "new">("visa");
+  const [error, setError] = useState<string | null>(null);
 
-  const confirm = () => {
+  const confirm = async () => {
     setConfirming(true);
-    setTimeout(() => {
+    setError(null);
+
+    try {
+      // Validate every line against its own selected dates.
+      for (const { billboard: b, item } of lines) {
+        if (!item.startDate || !item.endDate) {
+          throw new Error(
+            `Please select rental dates for ${b.name} before confirming`,
+          );
+        }
+        if (b.status === "maintenance") {
+          throw new Error(
+            `${b.name} is currently under maintenance and cannot be booked`,
+          );
+        }
+        const minBookingDays = parseMinBookingDays(b.minBookingDuration);
+        if (
+          minBookingDays !== null &&
+          rentalDays(item.startDate, item.endDate) < minBookingDays
+        ) {
+          throw new Error(
+            `Minimum booking duration for ${b.name} is ${b.minBookingDuration} (${minBookingDays} days)`,
+          );
+        }
+      }
+
+      // Create order (treats as successful activation without payment).
+      // The server recomputes authoritative pricing from persisted
+      // monthly rates; unitPrice is sent for contract compatibility.
+      await createOrder({
+        items: lines.map(({ billboard: b, item }) => ({
+          billboardId: b.id,
+          startDate: item.startDate,
+          endDate: item.endDate,
+          rateType: "weekly" as const,
+          unitPrice: b.weeklyPrice,
+        })),
+        currencyCode: "INR",
+      });
+
+      // Clear selection and redirect to rentals
       selection.clear();
-      router.push("/browse"); // Replaced TanStack navigate with Next.js router.push
-    }, 900);
+      router.push("/rentals");
+    } catch (err) {
+      console.error("Booking failed:", err);
+      setError(
+        err instanceof Error ? err.message : "Failed to complete booking",
+      );
+      setConfirming(false);
+    }
   };
+
+  if (!selection.hydrated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <TopNav />
+        <main className="mx-auto w-full max-w-350 px-4 py-16 text-center text-sm text-muted-foreground sm:px-6 lg:px-10">
+          Loading your selection…
+        </main>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <TopNav />
+        <main className="mx-auto w-full max-w-350 px-4 py-16 text-center sm:px-6 lg:px-10">
+          <h1 className="text-2xl font-bold">No billboards selected yet</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Choose a billboard and rental dates to continue booking.
+          </p>
+          <Link
+            href="/browse"
+            className="mt-6 inline-flex items-center justify-center rounded-sm bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-600/80"
+          >
+            Browse billboards
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -75,6 +174,12 @@ export default function ReviewClient() {
 
       <main className="mx-auto grid w-full max-w-350 gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-10">
         <div className="min-w-0">
+          <div className="mb-4">
+            <BackButton
+              fallback={uploadBackTarget}
+              label="Back to artwork upload"
+            />
+          </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Review &amp; Sign Contract
           </h1>
@@ -92,7 +197,7 @@ export default function ReviewClient() {
             </div>
 
             <div className="mt-4 space-y-3">
-              {billboards.map((b) => (
+              {lines.map(({ billboard: b, item }) => (
                 <div
                   key={b.id}
                   className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-3"
@@ -109,38 +214,62 @@ export default function ReviewClient() {
                     </div>
                   </div>
                   <div className="text-sm font-semibold">
-                    ${b.weeklyPrice.toLocaleString()}
+                    ₹
+                    {rentalLineSubtotal(
+                      b.weeklyPrice,
+                      item.startDate,
+                      item.endDate,
+                    ).toLocaleString("en-IN")}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between rounded-2xl bg-card p-3">
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                Mar 15 – Apr 14, 2025
-              </div>
-              <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium">
-                30 days
-              </span>
+            <div className="mt-4 space-y-2">
+              {lines.map(({ billboard: b, item }) => (
+                <div
+                  key={b.id}
+                  className="flex items-center justify-between gap-2 rounded-2xl bg-card p-3"
+                >
+                  <div className="flex min-w-0 items-center gap-2 text-sm font-semibold">
+                    <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">
+                      {b.name}:{" "}
+                      {item.startDate && item.endDate
+                        ? formatRentalPeriod(item.startDate, item.endDate)
+                        : "Dates not selected"}
+                    </span>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium">
+                    {rentalDays(item.startDate, item.endDate)} days
+                  </span>
+                </div>
+              ))}
             </div>
 
             <dl className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="font-medium">${subtotal.toLocaleString()}.00</dd>
+                <dd className="font-medium">
+                  ₹{subtotal.toLocaleString("en-IN")}.00
+                </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-muted-foreground">Tax (8.5%)</dt>
-                <dd className="font-medium">${tax.toFixed(2)}</dd>
+                <dd className="font-medium">
+                  ₹{tax.toLocaleString("en-IN")}.00
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-muted-foreground">Service fee</dt>
+                <dd className="font-medium">
+                  ₹{serviceFee.toLocaleString("en-IN")}.00
+                </dd>
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                 <dt className="text-base font-bold">Total</dt>
                 <dd className="text-2xl font-bold text-red-600">
-                  $
-                  {total.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                  })}
+                  ₹{total.toLocaleString("en-IN")}.00
                 </dd>
               </div>
             </dl>
@@ -256,6 +385,9 @@ export default function ReviewClient() {
             <Shield className="h-4 w-4" />
             {confirming ? "Activating..." : "Confirm & Activate Contract"}
           </Button>
+          {error && (
+            <p className="mt-3 text-center text-xs text-destructive">{error}</p>
+          )}
           <p className="mt-3 text-center text-xs text-muted-foreground">
             You will receive a confirmation email once processed
           </p>

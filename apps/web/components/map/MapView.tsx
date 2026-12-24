@@ -8,6 +8,8 @@ export function MapView({
   latitude,
   longitude,
   onLocationChange,
+  focusKey,
+  focusZoom,
 }: MapViewProps) {
   const [mounted, setMounted] = useState<boolean>(false);
   useEffect(() => setMounted(true), []);
@@ -29,6 +31,8 @@ export function MapView({
           latitude={latitude}
           longitude={longitude}
           onLocationChange={onLocationChange}
+          focusKey={focusKey}
+          focusZoom={focusZoom}
         />
       </div>
     </Suspense>

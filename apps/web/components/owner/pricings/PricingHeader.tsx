@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronLeftIcon, InboxIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { InboxIcon } from "lucide-react";
+
+import { BackButton } from "@/components/app/BackButton";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 
@@ -14,14 +15,7 @@ export default function PricingHeader() {
       <div className="flex items-center justify-between px-8 py-4 max-w-250 mx-auto">
         {/* Left: back + billboard info */}
         <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label="Go back"
-            className="rounded-full"
-          >
-            <ChevronLeftIcon size={20} />
-          </Button>
+          <BackButton fallback="/owner/my-inventory" label="Go back" />
           {/* Billboard thumbnail */}
           <div className="relative rounded-2xl size-12 overflow-hidden border border-[#e5e5e5] shrink-0">
             <Image

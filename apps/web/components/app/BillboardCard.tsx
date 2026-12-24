@@ -1,5 +1,5 @@
 import { CheckCircle2, MapPin, Star } from "lucide-react";
-import type { Billboard } from "@/lib/billboards";
+import { getBillboardBadge, type Billboard } from "@/lib/billboards";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -9,16 +9,10 @@ interface BillboardCardProps {
   onClick?: () => void;
 }
 
-const statusStyle: Record<Billboard["status"], string> = {
+export const statusStyle: Record<Billboard["status"], string> = {
   available: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   booked: "bg-secondary text-muted-foreground ring-border",
   maintenance: "bg-amber-50 text-amber-700 ring-amber-200",
-};
-
-const statusLabel: Record<Billboard["status"], string> = {
-  available: "Available",
-  booked: "Booked",
-  maintenance: "Maintenance",
 };
 
 export function BillboardCard({
@@ -26,6 +20,13 @@ export function BillboardCard({
   active,
   onClick,
 }: BillboardCardProps) {
+  // Shared badge derivation: label/tone are gated on billboard.status —
+  // the single server-derived status (effectiveStatus) that also colours
+  // the map pin, so a grey card always means a grey pin.
+  const badge = getBillboardBadge(billboard);
+  const badgeLabel = badge.label;
+  const badgeStyle = statusStyle[badge.tone];
+
   return (
     <button
       type="button"
@@ -51,17 +52,19 @@ export function BillboardCard({
           <h3 className="min-w-0 text-[15px] font-semibold leading-tight">
             {billboard.name}
           </h3>
-          <span
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded-xs px-2 py-0.5 text-[11px] font-medium ring-1",
-              statusStyle[billboard.status],
-            )}
-          >
-            {billboard.status === "available" && (
-              <CheckCircle2 className="h-3 w-3" />
-            )}
-            {statusLabel[billboard.status]}
-          </span>
+          {badgeLabel && (
+            <span
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded-xs px-2 py-0.5 text-[11px] font-medium ring-1",
+                badgeStyle,
+              )}
+            >
+              {badgeLabel === "Available" && (
+                <CheckCircle2 className="h-3 w-3" />
+              )}
+              {badgeLabel}
+            </span>
+          )}
         </div>
         <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -79,7 +82,7 @@ export function BillboardCard({
         </div>
         <div className="mt-1 flex items-center justify-between gap-2">
           <div className="text-[15px] font-bold text-red-600">
-            ${billboard.monthlyPrice.toLocaleString()}
+            ₹{billboard.monthlyPrice.toLocaleString("en-IN")}
             <span className="text-xs font-medium text-muted-foreground">
               /month
             </span>

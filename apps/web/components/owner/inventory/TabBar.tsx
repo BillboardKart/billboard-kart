@@ -6,6 +6,7 @@ const tabs = [
   "All",
   "Live",
   "Pending review",
+  "Rejected",
   "Draft",
   "Unavailable",
   "Needs documents",

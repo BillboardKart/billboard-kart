@@ -38,7 +38,10 @@ export class HealthService {
     return Promise.race([
       promise,
       new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(`Database check timed out after ${ms}ms`)), ms),
+        setTimeout(
+          () => reject(new Error(`Database check timed out after ${ms}ms`)),
+          ms,
+        ),
       ),
     ]);
   }

@@ -14,6 +14,10 @@ export interface CreateBillboardRequest {
   mapsLink?: string;
   latitude?: string;
   longitude?: string;
+  /** Google Places (New) place id from the wizard autocomplete, if selected. */
+  googlePlaceId?: string;
+  /** Formatted address returned by Place Details for googlePlaceId, if any. */
+  formattedAddress?: string;
   widthFt: string;
   heightFt: string;
   illumination?: string;
@@ -110,17 +114,33 @@ export type BillboardListItem = {
   heightFt: unknown;
   lifecycleStatus: string;
   quickStatus: string;
+  /** Display status: maintenance, else booked when blocking bookings fully cover the current calendar month, else available. */
+  effectiveStatus: "available" | "booked" | "maintenance";
   illumination: boolean;
   dailyReach: number | null;
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
-  billboardType: { id: string; name: string; code: string; category: { name: string } };
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
+  billboardType: {
+    id: string;
+    name: string;
+    code: string;
+    category: { name: string };
+  };
   address: {
     neighborhood: string | null;
     landmark: string | null;
     lat: number;
     lng: number;
+    googlePlaceId: string | null;
     city: { id: string; name: string };
   };
   media: Array<{
@@ -132,6 +152,12 @@ export type BillboardListItem = {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  /** Booking windows that block inventory for this billboard. */
+  bookings: Array<{
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 };
 
 /** Shape of a billboard item in the listing response. */
@@ -168,6 +194,7 @@ export interface CreateBillboardResponse {
       landmark: string | null;
       lat: number;
       lng: number;
+      googlePlaceId: string | null;
       city: { id: string; name: string };
     };
     billboardType: { id: string; name: string; code: string };

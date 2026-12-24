@@ -1,12 +1,12 @@
 "use client";
 
 import { RoleCard } from "@/components/onboarding/role-card";
-import type { RoleOption, UserRole } from "@/lib/types";
+import type { OnboardableRole, RoleOption } from "@/lib/types";
 
 type RoleSelectorProps = {
   roles: readonly RoleOption[];
-  selectedRole: UserRole | null;
-  onSelectAction: (role: UserRole) => void;
+  selectedRole: OnboardableRole | null;
+  onSelectAction: (role: OnboardableRole) => void;
 };
 
 export function RoleSelector({

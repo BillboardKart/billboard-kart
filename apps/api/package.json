@@ -8,6 +8,7 @@
   "dependencies": {
     "@elysiajs/cors": "^1.4.2",
     "@repo/database": "*",
+    "@repo/pricing": "*",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.7",
     "elysia": "latest"
