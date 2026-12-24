@@ -48,3 +48,9 @@ packages/database/src/seed.ts
 **/skills.md
 .agents/
 AGENTS.md
+CLAUDE.md
+docs/superpowers/
+
+# AI tool outputs (local only)
+graphify-out/
+.impeccable/

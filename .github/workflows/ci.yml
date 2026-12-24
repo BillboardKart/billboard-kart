@@ -44,4 +44,4 @@ jobs:
         run: bun run lint
 
       - name: Check formatting
-        run: bun run format -- --check
+        run: bunx prettier --check "**/*.{ts,tsx,md}"
