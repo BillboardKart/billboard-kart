@@ -24,6 +24,10 @@ import {
   deleteStorageFiles,
 } from "@/src/lib/storage";
 import { deriveEffectiveStatus } from "@/src/modules/billboard/billboard.status";
+import {
+  isWithinCityBounds,
+  resolveSupportedCity,
+} from "@/src/modules/places/places.config";
 
 // Helpers
 
@@ -146,6 +150,8 @@ interface ValidationResult {
   monthlyRate: Prisma.Decimal;
   latitude: number;
   longitude: number;
+  googlePlaceId: string | null;
+  formattedAddress: string | null;
   illumination: boolean;
   isAvailable: boolean;
   minBookingDuration: string;
@@ -203,6 +209,12 @@ function validate(body: CreateBillboardRequest): ValidationResult {
     monthlyRate: monthlyRate!,
     latitude,
     longitude,
+    googlePlaceId: body.googlePlaceId?.trim()
+      ? body.googlePlaceId.trim().slice(0, 512)
+      : null,
+    formattedAddress: body.formattedAddress?.trim()
+      ? body.formattedAddress.trim().slice(0, 500)
+      : null,
     illumination: parseBool(body.illumination, false),
     isAvailable: parseBool(body.isAvailable, true),
     minBookingDuration: body.minBookingDuration?.trim() || "1 month",
@@ -260,6 +272,7 @@ export const billboardListSelect = {
       landmark: true,
       lat: true,
       lng: true,
+      googlePlaceId: true,
       city: { select: { id: true, name: true } },
     },
   },
@@ -350,6 +363,7 @@ export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
       landmark: item.address.landmark,
       lat: item.address.lat,
       lng: item.address.lng,
+      googlePlaceId: item.address.googlePlaceId,
       city: {
         id: item.address.city.id,
         name: item.address.city.name,
@@ -429,10 +443,16 @@ export class BillboardService {
     }
 
     const cityRows = await prisma.$queryRaw<
-      Array<{ id: string; latitude: number | null; longitude: number | null }>
+      Array<{
+        id: string;
+        name: string;
+        latitude: number | null;
+        longitude: number | null;
+      }>
     >`
       SELECT
         id::text AS id,
+        name,
         ST_Y(centroid::geometry) AS latitude,
         ST_X(centroid::geometry) AS longitude
       FROM cities
@@ -444,6 +464,28 @@ export class BillboardService {
     const city = cityRows[0];
     if (!city) {
       throw new ValidationError({ cityId: "Choose Pune or Bombay." });
+    }
+    // Place-linked submissions (wizard autocomplete) must carry real
+    // Google coordinates inside the selected city — the legacy centroid /
+    // maps-link fallbacks below must not silently substitute for them.
+    // The selection itself was already city-validated by
+    // POST /places/details; this bounds-checks the final coordinates
+    // (which the owner may have refined by dragging the map pin).
+    if (v.googlePlaceId) {
+      if (!Number.isFinite(v.latitude) || !Number.isFinite(v.longitude)) {
+        throw new ValidationError({
+          latitude: "Select a location from the suggestions.",
+        });
+      }
+      const supportedCity = resolveSupportedCity(city.name);
+      if (
+        supportedCity &&
+        !isWithinCityBounds(supportedCity, v.latitude, v.longitude)
+      ) {
+        throw new ValidationError({
+          area: "Selected location is outside the chosen city.",
+        });
+      }
     }
     // When the owner did not pin an exact location, prefer the coordinates
     // embedded in the Google Maps link they provided over the city centroid.
@@ -543,13 +585,17 @@ export class BillboardService {
         // 6a. Create Address
         const address = await tx.address.create({
           data: {
-            line1: v.area,
+            // line1 keeps the full Google formatted address when the
+            // wizard autocomplete supplied one; neighborhood stays the
+            // short locality label used by browse/search.
+            line1: v.formattedAddress || v.area,
             neighborhood: v.area,
             landmark: v.landmark,
             cityId: v.cityId,
             lat: v.latitude,
             lng: v.longitude,
             mapsLink: body.mapsLink?.trim() || null,
+            googlePlaceId: v.googlePlaceId,
           },
         });
 
@@ -764,6 +810,7 @@ export class BillboardService {
               landmark: true,
               lat: true,
               lng: true,
+              googlePlaceId: true,
               city: { select: { id: true, name: true } },
             },
           },

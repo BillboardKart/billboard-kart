@@ -144,6 +144,8 @@ export const billboardRoutes = new Elysia({ prefix: "/billboards" })
         mapsLink: field("mapsLink"),
         latitude: field("latitude"),
         longitude: field("longitude"),
+        googlePlaceId: field("googlePlaceId"),
+        formattedAddress: field("formattedAddress"),
         widthFt: field("widthFt") ?? "",
         heightFt: field("heightFt") ?? "",
         illumination: field("illumination"),

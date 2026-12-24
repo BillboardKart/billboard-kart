@@ -324,6 +324,7 @@ export const AddressScalarFieldEnum = {
   lng: "lng",
   landmark: "landmark",
   mapsLink: "mapsLink",
+  googlePlaceId: "googlePlaceId",
   createdAt: "createdAt",
 } as const;
 

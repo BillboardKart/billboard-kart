@@ -51,6 +51,8 @@ export interface BillboardApiListResponse {
     landmark: string | null;
     lat: number;
     lng: number;
+    /** Google Place ID when picked via the upload wizard; null on legacy rows. */
+    googlePlaceId?: string | null;
     city: { id: string; name: string };
   };
   media: Array<{

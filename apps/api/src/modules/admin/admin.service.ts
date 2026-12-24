@@ -325,6 +325,7 @@ export class AdminReviewService {
             landmark: true,
             lat: true,
             lng: true,
+            googlePlaceId: true,
             mapsLink: true,
             cityId: true,
             city: { select: { id: true, name: true, stateRegion: true } },
@@ -903,6 +904,15 @@ export class AdminReviewService {
                 : {}),
               ...(latitude !== undefined ? { lat: latitude } : {}),
               ...(longitude !== undefined ? { lng: longitude } : {}),
+              // A manual location edit invalidates any Google place the
+              // address was originally picked from (admin drawer edits
+              // coordinates directly; it has no autocomplete).
+              ...(patch.cityId?.trim() ||
+              patch.area !== undefined ||
+              latitude !== undefined ||
+              longitude !== undefined
+                ? { googlePlaceId: null }
+                : {}),
             },
           });
         }

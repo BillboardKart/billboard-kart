@@ -47,6 +47,7 @@ export type AddressMinAggregateOutputType = {
   lng: number | null;
   landmark: string | null;
   mapsLink: string | null;
+  googlePlaceId: string | null;
   createdAt: Date | null;
 };
 
@@ -61,6 +62,7 @@ export type AddressMaxAggregateOutputType = {
   lng: number | null;
   landmark: string | null;
   mapsLink: string | null;
+  googlePlaceId: string | null;
   createdAt: Date | null;
 };
 
@@ -75,6 +77,7 @@ export type AddressCountAggregateOutputType = {
   lng: number;
   landmark: number;
   mapsLink: number;
+  googlePlaceId: number;
   createdAt: number;
   _all: number;
 };
@@ -100,6 +103,7 @@ export type AddressMinAggregateInputType = {
   lng?: true;
   landmark?: true;
   mapsLink?: true;
+  googlePlaceId?: true;
   createdAt?: true;
 };
 
@@ -114,6 +118,7 @@ export type AddressMaxAggregateInputType = {
   lng?: true;
   landmark?: true;
   mapsLink?: true;
+  googlePlaceId?: true;
   createdAt?: true;
 };
 
@@ -128,6 +133,7 @@ export type AddressCountAggregateInputType = {
   lng?: true;
   landmark?: true;
   mapsLink?: true;
+  googlePlaceId?: true;
   createdAt?: true;
   _all?: true;
 };
@@ -236,6 +242,7 @@ export type AddressGroupByOutputType = {
   lng: number;
   landmark: string | null;
   mapsLink: string | null;
+  googlePlaceId: string | null;
   createdAt: Date;
   _count: AddressCountAggregateOutputType | null;
   _avg: AddressAvgAggregateOutputType | null;
@@ -271,6 +278,7 @@ export type AddressWhereInput = {
   lng?: Prisma.FloatFilter<"Address"> | number;
   landmark?: Prisma.StringNullableFilter<"Address"> | string | null;
   mapsLink?: Prisma.StringNullableFilter<"Address"> | string | null;
+  googlePlaceId?: Prisma.StringNullableFilter<"Address"> | string | null;
   createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string;
   city?: Prisma.XOR<Prisma.CityScalarRelationFilter, Prisma.CityWhereInput>;
   billboards?: Prisma.BillboardListRelationFilter;
@@ -287,6 +295,7 @@ export type AddressOrderByWithRelationInput = {
   lng?: Prisma.SortOrder;
   landmark?: Prisma.SortOrderInput | Prisma.SortOrder;
   mapsLink?: Prisma.SortOrderInput | Prisma.SortOrder;
+  googlePlaceId?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   city?: Prisma.CityOrderByWithRelationInput;
   billboards?: Prisma.BillboardOrderByRelationAggregateInput;
@@ -307,6 +316,7 @@ export type AddressWhereUniqueInput = Prisma.AtLeast<
     lng?: Prisma.FloatFilter<"Address"> | number;
     landmark?: Prisma.StringNullableFilter<"Address"> | string | null;
     mapsLink?: Prisma.StringNullableFilter<"Address"> | string | null;
+    googlePlaceId?: Prisma.StringNullableFilter<"Address"> | string | null;
     createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string;
     city?: Prisma.XOR<Prisma.CityScalarRelationFilter, Prisma.CityWhereInput>;
     billboards?: Prisma.BillboardListRelationFilter;
@@ -325,6 +335,7 @@ export type AddressOrderByWithAggregationInput = {
   lng?: Prisma.SortOrder;
   landmark?: Prisma.SortOrderInput | Prisma.SortOrder;
   mapsLink?: Prisma.SortOrderInput | Prisma.SortOrder;
+  googlePlaceId?: Prisma.SortOrderInput | Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
   _count?: Prisma.AddressCountOrderByAggregateInput;
   _avg?: Prisma.AddressAvgOrderByAggregateInput;
@@ -355,6 +366,8 @@ export type AddressScalarWhereWithAggregatesInput = {
     Prisma.StringNullableWithAggregatesFilter<"Address"> | string | null;
   mapsLink?:
     Prisma.StringNullableWithAggregatesFilter<"Address"> | string | null;
+  googlePlaceId?:
+    Prisma.StringNullableWithAggregatesFilter<"Address"> | string | null;
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Address"> | Date | string;
 };
 
@@ -368,6 +381,7 @@ export type AddressCreateInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
   city: Prisma.CityCreateNestedOneWithoutAddressesInput;
   billboards?: Prisma.BillboardCreateNestedManyWithoutAddressInput;
@@ -384,6 +398,7 @@ export type AddressUncheckedCreateInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
   billboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutAddressInput;
 };
@@ -399,6 +414,8 @@ export type AddressUpdateInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   city?: Prisma.CityUpdateOneRequiredWithoutAddressesNestedInput;
   billboards?: Prisma.BillboardUpdateManyWithoutAddressNestedInput;
@@ -416,6 +433,8 @@ export type AddressUncheckedUpdateInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   billboards?: Prisma.BillboardUncheckedUpdateManyWithoutAddressNestedInput;
 };
@@ -431,6 +450,7 @@ export type AddressCreateManyInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
 };
 
@@ -445,6 +465,8 @@ export type AddressUpdateManyMutationInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -460,6 +482,8 @@ export type AddressUncheckedUpdateManyInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -489,6 +513,7 @@ export type AddressCountOrderByAggregateInput = {
   lng?: Prisma.SortOrder;
   landmark?: Prisma.SortOrder;
   mapsLink?: Prisma.SortOrder;
+  googlePlaceId?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
 };
 
@@ -508,6 +533,7 @@ export type AddressMaxOrderByAggregateInput = {
   lng?: Prisma.SortOrder;
   landmark?: Prisma.SortOrder;
   mapsLink?: Prisma.SortOrder;
+  googlePlaceId?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
 };
 
@@ -522,6 +548,7 @@ export type AddressMinOrderByAggregateInput = {
   lng?: Prisma.SortOrder;
   landmark?: Prisma.SortOrder;
   mapsLink?: Prisma.SortOrder;
+  googlePlaceId?: Prisma.SortOrder;
   createdAt?: Prisma.SortOrder;
 };
 
@@ -664,6 +691,7 @@ export type AddressCreateWithoutBillboardsInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
   city: Prisma.CityCreateNestedOneWithoutAddressesInput;
 };
@@ -679,6 +707,7 @@ export type AddressUncheckedCreateWithoutBillboardsInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
 };
 
@@ -721,6 +750,8 @@ export type AddressUpdateWithoutBillboardsInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   city?: Prisma.CityUpdateOneRequiredWithoutAddressesNestedInput;
 };
@@ -737,6 +768,8 @@ export type AddressUncheckedUpdateWithoutBillboardsInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -750,6 +783,7 @@ export type AddressCreateWithoutCityInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
   billboards?: Prisma.BillboardCreateNestedManyWithoutAddressInput;
 };
@@ -764,6 +798,7 @@ export type AddressUncheckedCreateWithoutCityInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
   billboards?: Prisma.BillboardUncheckedCreateNestedManyWithoutAddressInput;
 };
@@ -823,6 +858,7 @@ export type AddressScalarWhereInput = {
   lng?: Prisma.FloatFilter<"Address"> | number;
   landmark?: Prisma.StringNullableFilter<"Address"> | string | null;
   mapsLink?: Prisma.StringNullableFilter<"Address"> | string | null;
+  googlePlaceId?: Prisma.StringNullableFilter<"Address"> | string | null;
   createdAt?: Prisma.DateTimeFilter<"Address"> | Date | string;
 };
 
@@ -836,6 +872,7 @@ export type AddressCreateManyCityInput = {
   lng: number;
   landmark?: string | null;
   mapsLink?: string | null;
+  googlePlaceId?: string | null;
   createdAt?: Date | string;
 };
 
@@ -850,6 +887,8 @@ export type AddressUpdateWithoutCityInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   billboards?: Prisma.BillboardUpdateManyWithoutAddressNestedInput;
 };
@@ -865,6 +904,8 @@ export type AddressUncheckedUpdateWithoutCityInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   billboards?: Prisma.BillboardUncheckedUpdateManyWithoutAddressNestedInput;
 };
@@ -880,6 +921,8 @@ export type AddressUncheckedUpdateManyWithoutCityInput = {
   lng?: Prisma.FloatFieldUpdateOperationsInput | number;
   landmark?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   mapsLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  googlePlaceId?:
+    Prisma.NullableStringFieldUpdateOperationsInput | string | null;
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
 };
 
@@ -936,6 +979,7 @@ export type AddressSelect<
     lng?: boolean;
     landmark?: boolean;
     mapsLink?: boolean;
+    googlePlaceId?: boolean;
     createdAt?: boolean;
     city?: boolean | Prisma.CityDefaultArgs<ExtArgs>;
     billboards?: boolean | Prisma.Address$billboardsArgs<ExtArgs>;
@@ -959,6 +1003,7 @@ export type AddressSelectCreateManyAndReturn<
     lng?: boolean;
     landmark?: boolean;
     mapsLink?: boolean;
+    googlePlaceId?: boolean;
     createdAt?: boolean;
     city?: boolean | Prisma.CityDefaultArgs<ExtArgs>;
   },
@@ -980,6 +1025,7 @@ export type AddressSelectUpdateManyAndReturn<
     lng?: boolean;
     landmark?: boolean;
     mapsLink?: boolean;
+    googlePlaceId?: boolean;
     createdAt?: boolean;
     city?: boolean | Prisma.CityDefaultArgs<ExtArgs>;
   },
@@ -997,6 +1043,7 @@ export type AddressSelectScalar = {
   lng?: boolean;
   landmark?: boolean;
   mapsLink?: boolean;
+  googlePlaceId?: boolean;
   createdAt?: boolean;
 };
 
@@ -1014,6 +1061,7 @@ export type AddressOmit<
   | "lng"
   | "landmark"
   | "mapsLink"
+  | "googlePlaceId"
   | "createdAt",
   ExtArgs["result"]["address"]
 >;
@@ -1059,6 +1107,7 @@ export type $AddressPayload<
       lng: number;
       landmark: string | null;
       mapsLink: string | null;
+      googlePlaceId: string | null;
       createdAt: Date;
     },
     ExtArgs["result"]["address"]
@@ -1681,6 +1730,7 @@ export interface AddressFieldRefs {
   readonly lng: Prisma.FieldRef<"Address", "Float">;
   readonly landmark: Prisma.FieldRef<"Address", "String">;
   readonly mapsLink: Prisma.FieldRef<"Address", "String">;
+  readonly googlePlaceId: Prisma.FieldRef<"Address", "String">;
   readonly createdAt: Prisma.FieldRef<"Address", "DateTime">;
 }
 

@@ -10,13 +10,15 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { CARTO_ATTRIBUTION, getCartoTileUrl } from "@/lib/map";
 
 interface MapInnerProps {
   latitude: number;
   longitude: number;
   onLocationChange: (lat: number, lng: number) => void;
+  focusKey?: number;
+  focusZoom?: number;
 }
 
 // Helper component to handle map click events for selecting locations
@@ -37,11 +39,27 @@ function LocationPicker({
 function MapViewController({
   latitude,
   longitude,
+  focusKey,
+  focusZoom,
 }: {
   latitude: number;
   longitude: number;
+  focusKey?: number;
+  focusZoom?: number;
 }) {
   const map = useMap();
+  const previousFocusKey = useRef(focusKey);
+  // A focusKey bump (e.g. a fresh Places selection) zooms to the point;
+  // plain coordinate changes (pin drags) only re-center at current zoom.
+  useEffect(() => {
+    if (focusKey === undefined || focusKey === previousFocusKey.current) return;
+    previousFocusKey.current = focusKey;
+    if (!isNaN(latitude) && !isNaN(longitude)) {
+      map.setView([latitude, longitude], focusZoom ?? map.getZoom(), {
+        animate: true,
+      });
+    }
+  }, [focusKey, focusZoom, latitude, longitude, map]);
   useEffect(() => {
     if (!isNaN(latitude) && !isNaN(longitude)) {
       map.setView([latitude, longitude], map.getZoom(), {
@@ -83,6 +101,8 @@ export default function MapInner({
   latitude,
   longitude,
   onLocationChange,
+  focusKey,
+  focusZoom,
 }: MapInnerProps) {
   const center: [number, number] = [
     !isNaN(latitude) ? latitude : 19.076,
@@ -106,7 +126,12 @@ export default function MapInner({
       <TileLayer attribution={CARTO_ATTRIBUTION} url={getCartoTileUrl()} />
       <ZoomControl position="topright" />
       <LocationPicker onLocationChange={onLocationChange} />
-      <MapViewController latitude={latitude} longitude={longitude} />
+      <MapViewController
+        latitude={latitude}
+        longitude={longitude}
+        focusKey={focusKey}
+        focusZoom={focusZoom}
+      />
 
       {!isNaN(latitude) && !isNaN(longitude) && (
         <Marker

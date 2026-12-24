@@ -12,6 +12,10 @@ export interface BillboardFormState {
   landmark: string;
   latitude: string;
   longitude: string;
+  /** Google Places (New) place id of the selected Area suggestion; "" until one is picked. */
+  googlePlaceId: string;
+  /** Formatted address returned with the selected place, if Google provided one. */
+  formattedAddress: string;
   billboardType: string;
   width: string;
   height: string;
@@ -60,6 +64,8 @@ export const emptyBillboardForm: BillboardFormState = {
   landmark: "",
   latitude: "",
   longitude: "",
+  googlePlaceId: "",
+  formattedAddress: "",
   billboardType: "",
   width: "",
   height: "",

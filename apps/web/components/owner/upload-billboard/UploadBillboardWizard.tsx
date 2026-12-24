@@ -26,6 +26,7 @@ import StaticSections from "@/components/owner/upload-billboard/media-specs/Stat
 import DigitalSections from "@/components/owner/upload-billboard/media-specs/DigitalSections";
 import DocumentVerificationStep from "@/components/owner/upload-billboard/doc-verification";
 import { createClient } from "@/lib/supabase/client";
+import { isWithinSupportedCity } from "@/lib/places";
 import Link from "next/link";
 
 type ApiBillboardType = { id: string; name: string; code: string };
@@ -184,7 +185,32 @@ export default function UploadBillboardWizard({
     if (!form.billboardName.trim())
       next.billboardName = "Billboard name is required.";
     if (!form.cityId) next.city = "Choose Pune or Bombay.";
-    if (!form.area.trim()) next.area = "Area / Locality is required.";
+    // Area must be a verified Places selection, not typed text. The pin
+    // may be refined afterwards, but the final coordinates must still be
+    // valid and inside the chosen city (the API re-checks the bounds).
+    if (!form.area.trim()) {
+      next.area = "Area / Locality is required.";
+    } else if (!form.googlePlaceId) {
+      next.area = "Select a location from the suggestions.";
+    } else {
+      const latitude = Number.parseFloat(form.latitude);
+      const longitude = Number.parseFloat(form.longitude);
+      if (
+        !Number.isFinite(latitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        !Number.isFinite(longitude) ||
+        longitude < -180 ||
+        longitude > 180
+      ) {
+        next.area = "Select a location from the suggestions.";
+      } else if (
+        selectedCity &&
+        !isWithinSupportedCity(selectedCity.name, latitude, longitude)
+      ) {
+        next.area = "Selected location is outside the chosen city.";
+      }
+    }
     if (!form.landmark.trim()) next.landmark = "Landmark is required.";
     if (!form.billboardType) next.billboardType = "Select a billboard type.";
     if (!form.width.trim()) next.width = "Width is required.";
@@ -225,6 +251,8 @@ export default function UploadBillboardWizard({
         mapsLink: form.mapsLink,
         latitude: form.latitude,
         longitude: form.longitude,
+        googlePlaceId: form.googlePlaceId,
+        formattedAddress: form.formattedAddress,
         widthFt: form.width,
         heightFt: form.height,
         illumination: String(form.illumination === "Yes"),
@@ -404,6 +432,12 @@ export default function UploadBillboardWizard({
                       onSelect={(city) => {
                         update("city", city.label);
                         update("cityId", city.id);
+                        // Changing city invalidates the previous Places
+                        // selection and everything derived from it.
+                        update("area", "");
+                        update("googlePlaceId", "");
+                        update("formattedAddress", "");
+                        update("landmark", "");
                         update("latitude", "");
                         update("longitude", "");
                         clearError("city");
@@ -415,6 +449,8 @@ export default function UploadBillboardWizard({
                       form={form}
                       updateField={update}
                       errors={errors}
+                      cityId={form.cityId}
+                      cityName={selectedCity?.name ?? ""}
                       mapCenterLat={selectedCity?.latitude ?? null}
                       mapCenterLng={selectedCity?.longitude ?? null}
                     />

@@ -24,6 +24,9 @@ model Address {
   geo          Unsupported("geography")?
   landmark     String?
   mapsLink     String?                   @map("maps_link")
+  // Google Places (New) place id when the address was picked via the
+  // owner wizard autocomplete; null for legacy/manual addresses.
+  googlePlaceId String?                  @map("google_place_id")
   createdAt    DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   city         City                      @relation(fields: [cityId], references: [id])
   billboards   Billboard[]

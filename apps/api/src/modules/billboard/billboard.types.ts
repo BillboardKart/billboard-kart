@@ -14,6 +14,10 @@ export interface CreateBillboardRequest {
   mapsLink?: string;
   latitude?: string;
   longitude?: string;
+  /** Google Places (New) place id from the wizard autocomplete, if selected. */
+  googlePlaceId?: string;
+  /** Formatted address returned by Place Details for googlePlaceId, if any. */
+  formattedAddress?: string;
   widthFt: string;
   heightFt: string;
   illumination?: string;
@@ -136,6 +140,7 @@ export type BillboardListItem = {
     landmark: string | null;
     lat: number;
     lng: number;
+    googlePlaceId: string | null;
     city: { id: string; name: string };
   };
   media: Array<{
@@ -189,6 +194,7 @@ export interface CreateBillboardResponse {
       landmark: string | null;
       lat: number;
       lng: number;
+      googlePlaceId: string | null;
       city: { id: string; name: string };
     };
     billboardType: { id: string; name: string; code: string };
