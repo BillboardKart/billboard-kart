@@ -7,6 +7,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        // Supabase Storage public URLs for owner-uploaded billboard photos
+        protocol: "https",
+        hostname: "**.supabase.co",
+      },
     ],
   },
 };

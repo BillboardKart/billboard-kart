@@ -1,13 +1,24 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Field, TextInput } from "./ui";
+import PlaceAutocompleteInput from "./PlaceAutocompleteInput";
 import { MapView } from "@/components/map/MapView";
 import { BillboardFormState } from "@/types/owner";
+import {
+  deriveAreaLabel,
+  deriveLandmarkCandidate,
+  type PlaceDetails,
+} from "@/lib/places";
 
 export default function LocationFields({
   form,
   updateField,
   errors,
+  cityId = "",
+  cityName = "",
+  mapCenterLat = null,
+  mapCenterLng = null,
 }: {
   form: BillboardFormState;
   updateField: <K extends keyof BillboardFormState>(
@@ -15,7 +26,48 @@ export default function LocationFields({
     value: BillboardFormState[K],
   ) => void;
   errors: Record<string, string>;
+  cityId?: string;
+  cityName?: string;
+  mapCenterLat?: number | null;
+  mapCenterLng?: number | null;
 }) {
+  // Bumping focusKey when a fresh place is selected makes the Leaflet map
+  // zoom to it; pin drags only re-center (see GlobalMapInner).
+  const [focusKey, setFocusKey] = useState(0);
+  const previousPlaceId = useRef(form.googlePlaceId);
+  useEffect(() => {
+    if (form.googlePlaceId && !previousPlaceId.current) {
+      setFocusKey((current) => current + 1);
+    }
+    previousPlaceId.current = form.googlePlaceId;
+  }, [form.googlePlaceId]);
+
+  // Editing the search text after a selection invalidates that selection:
+  // the typed text alone is not a verified location.
+  const handleAreaTextChange = (value: string) => {
+    updateField("area", value);
+    if (form.googlePlaceId) {
+      updateField("googlePlaceId", "");
+      updateField("formattedAddress", "");
+      updateField("latitude", "");
+      updateField("longitude", "");
+    }
+  };
+
+  const handlePlaceSelected = (place: PlaceDetails) => {
+    updateField("googlePlaceId", place.placeId);
+    updateField("formattedAddress", place.formattedAddress);
+    updateField("area", deriveAreaLabel(place));
+    updateField("latitude", place.latitude.toFixed(6));
+    updateField("longitude", place.longitude.toFixed(6));
+    // Landmark is filled only when Google returned a premise/subpremise
+    // component and the owner has not typed one yet; it stays editable.
+    const landmarkCandidate = deriveLandmarkCandidate(place);
+    if (landmarkCandidate && !form.landmark.trim()) {
+      updateField("landmark", landmarkCandidate);
+    }
+  };
+
   return (
     <>
       <div className="flex flex-col sm:flex-row gap-[24px]">
@@ -26,11 +78,15 @@ export default function LocationFields({
           className="flex-1"
         >
           <div data-error={!!errors.area}>
-            <TextInput
+            <PlaceAutocompleteInput
               value={form.area}
-              onChange={(v) => updateField("area", v)}
-              placeholder="e.g. Downtown, Sector 4"
+              selectedPlaceId={form.googlePlaceId}
+              formattedAddress={form.formattedAddress}
+              cityId={cityId}
+              cityName={cityName}
               invalid={!!errors.area}
+              onChangeText={handleAreaTextChange}
+              onPlaceSelected={handlePlaceSelected}
             />
           </div>
         </Field>
@@ -86,12 +142,14 @@ export default function LocationFields({
 
       <Field label="Pin location on map">
         <MapView
-          latitude={parseFloat(form.latitude) || 19.076}
-          longitude={parseFloat(form.longitude) || 72.8777}
+          latitude={parseFloat(form.latitude) || mapCenterLat || 19.076}
+          longitude={parseFloat(form.longitude) || mapCenterLng || 72.8777}
           onLocationChange={(lat, lng) => {
             updateField("latitude", lat.toFixed(4));
             updateField("longitude", lng.toFixed(4));
           }}
+          focusKey={focusKey}
+          focusZoom={15}
         />
       </Field>
     </>

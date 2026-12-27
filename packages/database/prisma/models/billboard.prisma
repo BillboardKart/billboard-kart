@@ -53,6 +53,9 @@ model Billboard {
   createdAt             DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt             DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
   deletedAt             DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  reviewedBy            String?                   @map("reviewed_by") @db.Uuid
+  reviewedAt            DateTime?                 @map("reviewed_at") @db.Timestamptz(6)
+  rejectionReason       String?                   @map("rejection_reason")
   illumination          Boolean                   @default(false)
   trafficSide           String?                   @map("traffic_side")
   facingDirection       String?                   @map("facing_direction")
@@ -69,6 +72,7 @@ model Billboard {
   address               Address                   @relation(fields: [addressId], references: [id])
   billboardType         BillboardType             @relation(fields: [billboardTypeId], references: [id])
   owner                 User                      @relation("BillboardOwner", fields: [ownerId], references: [id])
+  reviewer              User?                     @relation("BillboardReviewer", fields: [reviewedBy], references: [id])
   tenant                Tenant?                   @relation(fields: [tenantId], references: [id])
   bookingItems          BookingItem[]
   reviews               Review[]

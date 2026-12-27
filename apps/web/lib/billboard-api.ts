@@ -1,12 +1,11 @@
 // lib/billboard-api.ts
 import { cache } from "react";
+import { weeklyPriceFromMonthly } from "@repo/pricing";
+
 import { getBillboard } from "@/lib/billboards";
 import type { Billboard, BillboardStatus } from "@/lib/billboards";
 
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/$/,
-  "",
-);
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
 const PAGE_SIZE = 6;
 const FETCH_TIMEOUT_MS = 8000;
@@ -21,11 +20,26 @@ export interface BillboardApiListResponse {
   heightFt: unknown;
   lifecycleStatus: string;
   quickStatus: string;
+  /**
+   * Server-derived display status — the single source of truth for UI
+   * status (browse cards, preview card, map pins). Computed by
+   * deriveEffectiveStatus in apps/api; the web never falls back to
+   * quickStatus.
+   */
+  effectiveStatus: string;
   illumination: boolean;
   dailyReach: number | null;
   ratingAvg: unknown;
   ratingCount: number;
   minBookingDuration: string;
+  visibilityLabel: string | null;
+  designGuidelines: {
+    resolution: string | null;
+    aspectRatio: string | null;
+    maxFileSizeMb: number;
+    allowedFileTypes: string[];
+    notes: string | null;
+  } | null;
   billboardType: {
     id: string;
     name: string;
@@ -37,6 +51,8 @@ export interface BillboardApiListResponse {
     landmark: string | null;
     lat: number;
     lng: number;
+    /** Google Place ID when picked via the upload wizard; null on legacy rows. */
+    googlePlaceId?: string | null;
     city: { id: string; name: string };
   };
   media: Array<{
@@ -48,6 +64,12 @@ export interface BillboardApiListResponse {
   pricing: Array<{ pricePerMonth: unknown; currencyCode: string }>;
   tags: Array<{ slug: string; label: string }>;
   createdAt: string;
+  bookings: Array<{
+    id: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+  }>;
 }
 
 export interface PaginationMeta {
@@ -91,10 +113,22 @@ function cleanSize(sizeDisplay: string | null): string {
 export function apiBillboardToBillboard(
   item: BillboardApiListResponse,
 ): Billboard {
-  const primaryMedia =
-    item.media.find((m) => m.isPrimary) ?? item.media[0] ?? null;
+  const sortedMedia = [...(item.media ?? [])]
+    .filter((m) => m.fileUrl?.trim())
+    .sort(
+      (a, b) =>
+        Number(b.isPrimary ?? false) - Number(a.isPrimary ?? false) ||
+        (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+    );
+  const images = sortedMedia.map((m) => ({
+    id: m.id,
+    url: m.fileUrl,
+    isPrimary: m.isPrimary,
+    sortOrder: m.sortOrder,
+  }));
+  const primaryMedia = images[0] ?? null;
   const monthlyPrice = Number(item.pricing[0]?.pricePerMonth ?? 0) || 0;
-  const weeklyPrice = Math.round((monthlyPrice * 12) / 52);
+  const weeklyPrice = weeklyPriceFromMonthly(monthlyPrice);
   const address = item.address?.landmark?.trim();
   const tags = item.tags?.map((t) => t.label) ?? [];
 
@@ -106,19 +140,33 @@ export function apiBillboardToBillboard(
     city: item.address?.city?.name ?? "",
     neighborhood: item.address?.neighborhood ?? "",
     category: item.billboardType?.category?.name ?? "",
-    status: toStatus(item.quickStatus),
+    status: toStatus(item.effectiveStatus),
     size: cleanSize(item.sizeDisplay),
     type: item.billboardType?.name ?? "",
     monthlyPrice,
     weeklyPrice,
-    visibility: tags[0] ?? item.billboardType?.category?.name ?? "",
+    visibility:
+      item.visibilityLabel?.trim() ||
+      tags[0] ||
+      item.billboardType?.category?.name ||
+      "",
+    visibilityLabel: item.visibilityLabel ?? null,
+    designGuidelines: item.designGuidelines ?? null,
     rating: Number(item.ratingAvg ?? 0),
     reviews: item.ratingCount ?? 0,
     dailyReach: item.dailyReach ?? 0,
-    image: primaryMedia?.fileUrl ?? "",
+    image: primaryMedia?.url ?? "",
+    images,
     lat: item.address?.lat ?? 0,
     lng: item.address?.lng ?? 0,
     tags,
+    minBookingDuration: item.minBookingDuration ?? null,
+    bookings: (item.bookings ?? []).map((b) => ({
+      id: b.id,
+      startDate: b.startDate,
+      endDate: b.endDate,
+      status: b.status,
+    })),
   };
 }
 
@@ -170,7 +218,7 @@ export async function fetchBillboardsPage(
   };
 }
 
-interface SingleBillboardResponse {
+export interface SingleBillboardResponse {
   success: boolean;
   data?: BillboardApiListResponse;
 }

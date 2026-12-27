@@ -15,6 +15,7 @@ export type UserStatus =
 
 export interface Rental {
   id: string;
+  billboardId: string;
   name: string;
   city: string;
   type: "Digital" | "Static" | "LED";
@@ -47,10 +48,16 @@ export interface QuickActionProps {
   sub: string;
 }
 
-export type UserRole = "advertiser" | "owner";
+export type UserRole = "advertiser" | "owner" | "admin";
+
+/**
+ * Roles a user can pick for themselves during onboarding.
+ * `admin` is provisioned out-of-band and is never self-selected.
+ */
+export type OnboardableRole = Extract<UserRole, "advertiser" | "owner">;
 
 export interface RoleOption {
-  readonly id: UserRole;
+  readonly id: OnboardableRole;
   readonly title: string;
   readonly description: string;
   readonly badge: string | null;
@@ -79,7 +86,7 @@ export type CurrentUserResponse =
         email: string;
         fullName: string;
         avatarUrl: string | null;
-        primaryRole: "advertiser" | "owner";
+        primaryRole: UserRole;
         status: UserStatus;
       };
     };

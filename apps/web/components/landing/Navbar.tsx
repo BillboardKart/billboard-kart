@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 const navItems = [
@@ -34,13 +35,17 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-6 pt-6 lg:px-10">
         <div className="flex h-16 items-center justify-between rounded-2xl border border-border/60 bg-background/80 px-6 backdrop-blur-xl">
           <Link href="/" className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-600 text-white">
-              <MapPin className="h-5 w-5" strokeWidth={2.5} />
-            </div>
+            <Image
+              src="/logo.svg"
+              alt="BillboardKart Logo"
+              width={40}
+              height={40}
+              className="h-10 w-10"
+            />
 
             <div className="flex flex-col leading-none">
               <span className="text-base font-semibold tracking-tight">
-                BillboardRent
+                BillboardKart
               </span>
               <span className="text-xs text-muted-foreground">YC S25</span>
             </div>

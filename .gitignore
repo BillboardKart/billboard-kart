@@ -42,3 +42,15 @@ devplan.md
 # packages/database/src/generated
 packages/database/src/seed.ts
 .opencode/
+.bun-tmp/
+
+# Local agent context (skills, session notes) — not for VCS
+**/skills.md
+.agents/
+AGENTS.md
+CLAUDE.md
+docs/superpowers/
+
+# AI tool outputs (local only)
+graphify-out/
+.impeccable/

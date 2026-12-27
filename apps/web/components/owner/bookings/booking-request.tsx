@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import {
-  ArrowLeft,
   Building2,
   CalendarRange,
   Check,
@@ -18,6 +17,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { toast, Toaster } from "sonner";
 
+import { BackButton } from "@/components/app/BackButton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -118,18 +118,7 @@ export function BookingRequest() {
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color:var(--background-translucent)] backdrop-blur-sm">
         <div className="mx-auto flex min-h-[69px] w-full max-w-[800px] items-center gap-4 px-4 py-4 sm:px-8">
-          <button
-            aria-label="Go back"
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:size-9"
-            onClick={() => window.history.back()}
-            type="button"
-          >
-            <ArrowLeft
-              aria-hidden="true"
-              className="size-5"
-              strokeWidth={1.75}
-            />
-          </button>
+          <BackButton fallback="/owner/my-inventory" label="Go back" />
 
           <Image
             alt="Billboard Kart"
