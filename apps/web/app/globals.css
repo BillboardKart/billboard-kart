@@ -227,3 +227,30 @@
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+/* Leaflet pin-placement pin (Figma 976:1053): lifts and grows while dragging */
+.bk-pin-icon {
+  background: transparent;
+  border: none;
+}
+
+.bk-pin {
+  transition: transform 160ms ease-out;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.bk-pin.is-dragging {
+  transform: translateY(-22px) scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-pin {
+    transition: none;
+  }
+}
+
+/* Keep CARTO/OSM attribution on one line at pin-map widths */
+.leaflet-control-attribution {
+  font-size: 9px;
+}

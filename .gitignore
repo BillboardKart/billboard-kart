@@ -50,6 +50,7 @@ packages/database/src/seed.ts
 AGENTS.md
 CLAUDE.md
 docs/superpowers/
+docs/google-places.md
 
 # AI tool outputs (local only)
 graphify-out/

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Field, TextInput } from "./ui";
 import PlaceAutocompleteInput from "./PlaceAutocompleteInput";
-import { MapView } from "@/components/map/MapView";
+import PinPlacementMap from "./PinPlacementMap";
 import { BillboardFormState } from "@/types/owner";
 import {
   deriveAreaLabel,
@@ -140,10 +140,11 @@ export default function LocationFields({
         </Field>
       </div>
 
-      <Field label="Pin location on map">
-        <MapView
+      <Field label={<span className="font-semibold">Pin location on map</span>}>
+        <PinPlacementMap
           latitude={parseFloat(form.latitude) || mapCenterLat || 19.076}
           longitude={parseFloat(form.longitude) || mapCenterLng || 72.8777}
+          landmark={form.landmark}
           onLocationChange={(lat, lng) => {
             updateField("latitude", lat.toFixed(4));
             updateField("longitude", lng.toFixed(4));
