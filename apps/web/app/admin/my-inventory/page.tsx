@@ -23,7 +23,11 @@ export default function AdminMyInventoryPage() {
             </div>
           }
         >
-          <InventoryView chromeless addHref="/admin/upload" />
+          <InventoryView
+            chromeless
+            addHref="/admin/upload"
+            detailHref={(id) => `/admin/billboards/${id}`}
+          />
         </Suspense>
       </AdminGate>
     </main>

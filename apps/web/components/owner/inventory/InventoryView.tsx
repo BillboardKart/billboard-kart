@@ -60,9 +60,11 @@ function toListing(item: OwnerBillboardItem): Listing {
 export default function InventoryView({
   chromeless = false,
   addHref = "/upload",
+  detailHref = (id: string) => `/owner/my-inventory/${id}`,
 }: {
   chromeless?: boolean;
   addHref?: string;
+  detailHref?: (id: string) => string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -212,7 +214,11 @@ export default function InventoryView({
                   className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
                 >
                   {filtered.map((listing) => (
-                    <Card key={listing.id} listing={listing} />
+                    <Card
+                      key={listing.id}
+                      listing={listing}
+                      detailHref={detailHref(listing.id)}
+                    />
                   ))}
                   <GhostCard />
                   <GhostCard />
@@ -241,7 +247,11 @@ export default function InventoryView({
                     <div className="w-18 shrink-0" />
                   </div>
                   {filtered.map((listing) => (
-                    <ListRow key={listing.id} listing={listing} />
+                    <ListRow
+                      key={listing.id}
+                      listing={listing}
+                      detailHref={detailHref(listing.id)}
+                    />
                   ))}
                   <GhostRow />
                   <GhostRow />

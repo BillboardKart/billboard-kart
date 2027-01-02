@@ -4,10 +4,17 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, FileWarning, MapPin, Star } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { cn, type Listing } from "./types";
 import StatusBadge from "./StatusBadge";
 
-export default function ListRow({ listing }: { listing: Listing }) {
+export default function ListRow({
+  listing,
+  detailHref = `/owner/my-inventory/${listing.id}`,
+}: {
+  listing: Listing;
+  detailHref?: string;
+}) {
   const [saved, setSaved] = useState(false);
   const needsDocs = listing.status === "Needs documents";
 
@@ -20,7 +27,11 @@ export default function ListRow({ listing }: { listing: Listing }) {
       transition={{ duration: 0.2 }}
       className="group flex items-center gap-4 border-b border-[#e5e5e5] px-4 py-3 transition-colors hover:bg-[#fafafa]"
     >
-      <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#e5e5e5]">
+      <Link
+        href={detailHref}
+        aria-label={`View ${listing.title}`}
+        className="relative block h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-[#e5e5e5]"
+      >
         <Image
           src={listing.image}
           alt={listing.title}
@@ -33,12 +44,15 @@ export default function ListRow({ listing }: { listing: Listing }) {
             <FileWarning className="size-4 text-white" strokeWidth={1.33} />
           </div>
         )}
-      </div>
+      </Link>
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-[#0a0a0a]">
+        <Link
+          href={detailHref}
+          className="truncate text-sm font-medium text-[#0a0a0a] hover:underline"
+        >
           {listing.title}
-        </span>
+        </Link>
         <div className="flex items-center gap-1 text-xs text-[#737373]">
           <MapPin className="size-3 shrink-0" strokeWidth={1.8} />
           <span>{listing.city}</span>
@@ -67,13 +81,13 @@ export default function ListRow({ listing }: { listing: Listing }) {
             strokeWidth={1.8}
           />
         </button>
-        <button
-          type="button"
-          aria-label="View listing"
+        <Link
+          href={detailHref}
+          aria-label={`View ${listing.title}`}
           className="flex size-8 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-[#f5f5f5] hover:text-[#0a0a0a]"
         >
           <ChevronRight className="size-4" strokeWidth={1.5} />
-        </button>
+        </Link>
       </div>
     </motion.div>
   );

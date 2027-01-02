@@ -12,6 +12,21 @@ export function dateKey(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+/** Today's date-only key (YYYY-MM-DD) in local calendar components. */
+export function todayKey(now: Date = new Date()) {
+  return dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** Inclusive date-only range overlap (lexicographic = chronological for YYYY-MM-DD). */
+export function rangesOverlap(
+  aStart: string,
+  aEnd: string,
+  bStart: string,
+  bEnd: string,
+) {
+  return aStart <= bEnd && bStart <= aEnd;
+}
+
 export function formatRange(start: string | null, end: string | null) {
   if (!start) return "";
   const fmt = (k: string) => {

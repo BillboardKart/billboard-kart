@@ -560,9 +560,16 @@ export class AdminReviewService {
       structuralCertificate?: File;
       gstCertificate?: File;
     },
+    // Owner self-service edits reuse this path: scoped to the owning
+    // user, and the owner is never notified about their own edit.
+    options?: { ownerId?: string },
   ) {
     const current = await prisma.billboard.findFirst({
-      where: { id: billboardId, deletedAt: null },
+      where: {
+        id: billboardId,
+        deletedAt: null,
+        ...(options?.ownerId ? { ownerId: options.ownerId } : {}),
+      },
       select: {
         id: true,
         name: true,
@@ -711,6 +718,19 @@ export class AdminReviewService {
     ) {
       throw new AdminReviewError(400, "dailyReach must be zero or greater.");
     }
+    const leadTimeDays =
+      patch.leadTimeDays === undefined
+        ? undefined
+        : Number.parseInt(patch.leadTimeDays, 10);
+    if (
+      leadTimeDays !== undefined &&
+      (!Number.isFinite(leadTimeDays) || leadTimeDays < 0 || leadTimeDays > 365)
+    ) {
+      throw new AdminReviewError(
+        400,
+        "leadTimeDays must be a whole number between 0 and 365.",
+      );
+    }
 
     const validRemoved = current.media.filter((m) =>
       removedMediaIds.includes(m.id),
@@ -812,6 +832,13 @@ export class AdminReviewService {
             (current.designGuidelines?.allowedFileTypes ?? []).join(",")) ||
         !sameStr(current.designGuidelines?.notes, patch.designGuidelineNotes),
       compliance: hasNewDocs || licenseChanged || structuralExpiryChanged,
+      leadTime:
+        leadTimeDays !== undefined &&
+        leadTimeDays !==
+          Number(
+            ((current.attributes as Record<string, unknown>) ?? {})
+              .leadTimeDays ?? 0,
+          ),
     };
     const meaningful: string[] = [];
     if (changes.location) meaningful.push("location");
@@ -880,7 +907,7 @@ export class AdminReviewService {
       photoCount: current.media.length,
     };
     const isLive = current.lifecycleStatus === BillboardLifecycleStatus.active;
-    const notifyOwner = isLive && meaningful.length > 0;
+    const notifyOwner = isLive && meaningful.length > 0 && !options?.ownerId;
     const nextName = patch.name?.trim() || current.name;
 
     try {
@@ -983,11 +1010,14 @@ export class AdminReviewService {
                     : BillboardQuickStatus.maintenance,
                 }
               : {}),
-            ...(patch.formatType !== undefined
+            ...(patch.formatType !== undefined || leadTimeDays !== undefined
               ? {
                   attributes: {
                     ...((current.attributes as Record<string, unknown>) ?? {}),
-                    formatType: patch.formatType.trim(),
+                    ...(patch.formatType !== undefined
+                      ? { formatType: patch.formatType.trim() }
+                      : {}),
+                    ...(leadTimeDays !== undefined ? { leadTimeDays } : {}),
                   } as Prisma.InputJsonValue,
                 }
               : {}),

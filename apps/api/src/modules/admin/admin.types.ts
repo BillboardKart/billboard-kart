@@ -81,6 +81,8 @@ export interface EditBillboardInput {
   licenseNumber?: string;
   licenseExpiryDate?: string;
   structuralCertificateExpiry?: string;
+  /** Days-notice lead time; persisted in billboard attributes (no column). */
+  leadTimeDays?: string;
 }
 
 /**

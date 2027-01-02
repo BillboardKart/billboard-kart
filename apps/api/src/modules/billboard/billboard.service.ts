@@ -239,6 +239,39 @@ export class NotFoundError extends Error {
   }
 }
 
+export class ConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConflictError";
+  }
+}
+
+/** Booking statuses that hold inventory (mirror the booking_no_overlap constraint). */
+export const ACTIVE_BOOKING_STATUSES = [
+  BookingStatus.pending_payment,
+  BookingStatus.pending_owner_approval,
+  BookingStatus.confirmed,
+  BookingStatus.live,
+] as const;
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Strict date-only parse: rejects malformed and overflow dates (Feb 30). */
+function parseDateOnly(value: string): Date | null {
+  if (!DATE_ONLY.test(value)) return null;
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(y!, m! - 1, d!));
+  const valid =
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m! - 1 &&
+    date.getUTCDate() === d;
+  return valid ? date : null;
+}
+
+function dateOnly(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
 // Service
 
 export const billboardListSelect = {
@@ -291,19 +324,22 @@ export const billboardListSelect = {
   },
   bookingItems: {
     where: {
-      status: {
-        in: [
-          BookingStatus.pending_payment,
-          BookingStatus.pending_owner_approval,
-          BookingStatus.confirmed,
-          BookingStatus.live,
-        ],
-      },
+      status: { in: [...ACTIVE_BOOKING_STATUSES] },
     },
     select: {
       startDate: true,
       endDate: true,
       status: true,
+    },
+    orderBy: { startDate: "asc" },
+  },
+  // Owner-blocked ranges block inventory exactly like bookings: they are
+  // merged into `bookings` below so availability + effectiveStatus treat
+  // them uniformly (single server-side derivation point).
+  blackouts: {
+    select: {
+      startDate: true,
+      endDate: true,
     },
     orderBy: { startDate: "asc" },
   },
@@ -336,7 +372,10 @@ export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
     heightFt: item.heightFt,
     lifecycleStatus: item.lifecycleStatus,
     quickStatus: item.quickStatus,
-    effectiveStatus: deriveEffectiveStatus(item.quickStatus, item.bookingItems),
+    effectiveStatus: deriveEffectiveStatus(item.quickStatus, [
+      ...item.bookingItems,
+      ...item.blackouts,
+    ]),
     illumination: item.illumination,
     dailyReach: item.dailyReach,
     ratingAvg: item.ratingAvg,
@@ -380,11 +419,18 @@ export function mapBillboardListItem(item: BillboardRow): BillboardListItem {
       currencyCode: p.currencyCode,
     })),
     tags: item.billboardTags.map((entry) => entry.tag),
-    bookings: item.bookingItems.map((b) => ({
-      startDate: b.startDate.toISOString(),
-      endDate: b.endDate.toISOString(),
-      status: b.status,
-    })),
+    bookings: [
+      ...item.bookingItems.map((b) => ({
+        startDate: b.startDate.toISOString(),
+        endDate: b.endDate.toISOString(),
+        status: b.status as string,
+      })),
+      ...item.blackouts.map((b) => ({
+        startDate: b.startDate.toISOString(),
+        endDate: b.endDate.toISOString(),
+        status: "blocked",
+      })),
+    ].sort((a, b) => a.startDate.localeCompare(b.startDate)),
     createdAt: item.createdAt.toISOString(),
   };
 }
@@ -1020,5 +1066,188 @@ export class BillboardService {
       success: true,
       data: mapBillboardListItem(row),
     };
+  }
+
+  /** Throws NotFound unless the billboard exists and belongs to the owner. */
+  static async assertOwnedBillboard(ownerId: string, billboardId: string) {
+    const row = await prisma.billboard.findFirst({
+      where: { id: billboardId, ownerId, deletedAt: null },
+      select: { id: true },
+    });
+    if (!row) {
+      throw new NotFoundError("Billboard not found");
+    }
+    return row;
+  }
+
+  static async listBlackouts(billboardId: string) {
+    const rows = await prisma.billboardBlackout.findMany({
+      where: { billboardId },
+      select: { id: true, startDate: true, endDate: true, reason: true },
+      orderBy: { startDate: "asc" },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      startDate: dateOnly(r.startDate),
+      endDate: dateOnly(r.endDate),
+      reason: r.reason,
+    }));
+  }
+
+  /**
+   * Blocks date ranges for one of the owner's billboards (direct/off-
+   * platform booking), all-or-nothing in one transaction. Rejects past
+   * ranges and ranges that overlap each other, an active booking, or an
+   * existing blackout — existing bookings are never disturbed. The
+   * billboard_blackout_no_overlap exclusion constraint is the backstop
+   * for the blackout-vs-blackout race; new orders are checked against
+   * blackouts in OrderService.createOrder.
+   */
+  static async createBlackouts(
+    ownerId: string,
+    billboardId: string,
+    ranges: Array<{ startDate: string; endDate: string; reason?: string }>,
+  ) {
+    if (!ranges?.length) {
+      throw new ValidationError({
+        date: "At least one blocked date range is required.",
+      });
+    }
+
+    const parsed = ranges.map((r) => {
+      const start = parseDateOnly(r.startDate?.trim() ?? "");
+      const end = parseDateOnly(r.endDate?.trim() ?? "");
+      if (!start || !end) {
+        throw new ValidationError({
+          date: "Dates must be valid YYYY-MM-DD dates.",
+        });
+      }
+      if (end < start) {
+        throw new ValidationError({
+          date: "End date must be on or after the start date.",
+        });
+      }
+      return { start, end, reason: r.reason?.trim() || null };
+    });
+
+    // Past dates carry no information and can't be blocked (IST today,
+    // matching the calendar-month derivation in billboard.status.ts).
+    const istNow = new Date(Date.now() + 5.5 * 60 * 60_000);
+    const todayIst = istNow.toISOString().slice(0, 10);
+    if (parsed.some((r) => dateOnly(r.start) < todayIst)) {
+      throw new ValidationError({
+        date: "Cannot block dates in the past.",
+      });
+    }
+
+    const sorted = [...parsed].sort(
+      (a, b) => a.start.getTime() - b.start.getTime(),
+    );
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i]!.start <= sorted[i - 1]!.end) {
+        throw new ConflictError(
+          "Blocked date ranges cannot overlap each other.",
+        );
+      }
+    }
+
+    await this.assertOwnedBillboard(ownerId, billboardId);
+
+    const windowStart = sorted[0]!.start;
+    const windowEnd = sorted[sorted.length - 1]!.end;
+    const overlaps = (existing: Array<{ startDate: Date; endDate: Date }>) =>
+      existing.some((b) =>
+        parsed.some((r) => r.start <= b.endDate && b.startDate <= r.end),
+      );
+
+    const bookings = await prisma.bookingItem.findMany({
+      where: {
+        billboardId,
+        status: { in: [...ACTIVE_BOOKING_STATUSES] },
+        startDate: { lte: windowEnd },
+        endDate: { gte: windowStart },
+      },
+      select: { startDate: true, endDate: true },
+    });
+    if (overlaps(bookings)) {
+      throw new ConflictError(
+        "These dates overlap an existing booking for this billboard.",
+      );
+    }
+
+    const blackouts = await prisma.billboardBlackout.findMany({
+      where: {
+        billboardId,
+        startDate: { lte: windowEnd },
+        endDate: { gte: windowStart },
+      },
+      select: { startDate: true, endDate: true },
+    });
+    if (overlaps(blackouts)) {
+      throw new ConflictError("These dates overlap an existing blocked range.");
+    }
+
+    try {
+      const created = await prisma.$transaction((tx) =>
+        tx.billboardBlackout.createManyAndReturn({
+          data: parsed.map((r) => ({
+            billboardId,
+            startDate: r.start,
+            endDate: r.end,
+            reason: r.reason,
+          })),
+          select: { id: true, startDate: true, endDate: true, reason: true },
+        }),
+      );
+      return created.map((c) => ({
+        id: c.id,
+        startDate: dateOnly(c.startDate),
+        endDate: dateOnly(c.endDate),
+        reason: c.reason,
+      }));
+    } catch (error) {
+      const code =
+        error instanceof Error && "code" in error
+          ? (error as { code?: unknown }).code
+          : undefined;
+      if (
+        code === "23P01" ||
+        (error instanceof Error &&
+          error.message.includes("billboard_blackout_no_overlap"))
+      ) {
+        throw new ConflictError(
+          "These dates overlap an existing blocked range.",
+        );
+      }
+      throw error;
+    }
+  }
+
+  static async createBlackout(
+    ownerId: string,
+    billboardId: string,
+    startDate: string,
+    endDate: string,
+    reason?: string,
+  ) {
+    const [created] = await this.createBlackouts(ownerId, billboardId, [
+      { startDate, endDate, reason },
+    ]);
+    return created!;
+  }
+
+  static async deleteBlackout(
+    ownerId: string,
+    billboardId: string,
+    blackoutId: string,
+  ) {
+    await this.assertOwnedBillboard(ownerId, billboardId);
+    const deleted = await prisma.billboardBlackout.deleteMany({
+      where: { id: blackoutId, billboardId },
+    });
+    if (deleted.count === 0) {
+      throw new NotFoundError("Blocked dates not found");
+    }
+    return { id: blackoutId, deleted: true };
   }
 }

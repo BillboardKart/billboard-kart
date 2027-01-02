@@ -9,6 +9,7 @@ export default function PricingCard({
   onMonthlyPriceChangeAction,
   weeklyEnabled,
   onWeeklyToggleAction,
+  weeklyPrice,
   mountingFee,
   onMountingFeeChangeAction,
 }: {
@@ -16,6 +17,8 @@ export default function PricingCard({
   onMonthlyPriceChangeAction: (v: string) => void;
   weeklyEnabled: boolean;
   onWeeklyToggleAction: () => void;
+  /** Derived server-side (weekly = round(monthly × 12 / 52)); display only. */
+  weeklyPrice?: string;
   mountingFee: string;
   onMountingFeeChangeAction: (v: string) => void;
 }) {
@@ -65,6 +68,9 @@ export default function PricingCard({
                 </span>
                 <span className="text-[12px] text-[#737373] leading-4">
                   Allow shorter one-week bookings
+                  {weeklyEnabled && weeklyPrice
+                    ? ` · ₹${weeklyPrice}/week (derived from monthly)`
+                    : ""}
                 </span>
               </div>
               <button

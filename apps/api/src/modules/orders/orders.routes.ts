@@ -50,6 +50,8 @@ export const ordersRoutes = new Elysia({ prefix: "/orders" })
 
         const validationMessages = [
           "not available for booking",
+          "unavailable for the selected dates",
+          "days notice",
           "cannot be booked",
           "Minimum booking duration",
           "has no valid pricing",

@@ -2,54 +2,74 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { DAY_LABELS } from "./types";
-import { daysInMonth, firstDayOfMonth, dateKey } from "./calendar-utils";
+import {
+  daysInMonth,
+  firstDayOfMonth,
+  dateKey,
+  todayKey,
+} from "./calendar-utils";
 import type { BlackoutRange } from "./types";
 
+export type CalendarRange = { start: string; end: string | null };
+
+/**
+ * Month grid for blackout selection (Figma "Pricing & Availability").
+ * `ranges` are the pending selections plus an optional in-progress draft
+ * (end: null, previewed against hoverDay). Past, booked, and already
+ * blocked days are disabled and never selectable.
+ */
 export default function Calendar({
   year,
   month,
-  rangeStart,
-  rangeEnd,
+  ranges,
   hoverDay,
   blackouts,
+  bookedRanges = [],
+  today,
   onDayClick,
   onDayHover,
 }: {
   year: number;
   month: number;
-  rangeStart: string | null;
-  rangeEnd: string | null;
+  ranges: CalendarRange[];
   hoverDay: string | null;
   blackouts: BlackoutRange[];
+  /** Existing booking windows — shown disabled, not selectable for blocking. */
+  bookedRanges?: Array<{ start: string; end: string }>;
+  /** YYYY-MM-DD; defaults to today (local). Days before this are disabled. */
+  today?: string;
   onDayClick: (key: string) => void;
   onDayHover: (key: string | null) => void;
 }) {
+  const todayStr = today ?? todayKey();
   const total = daysInMonth(year, month);
   const startDow = firstDayOfMonth(year, month);
 
-  const effectiveEnd =
-    rangeStart && !rangeEnd && hoverDay
-      ? hoverDay >= rangeStart
-        ? hoverDay
-        : rangeStart
-      : rangeEnd;
-  const effectiveStart =
-    rangeStart && !rangeEnd && hoverDay
-      ? hoverDay < rangeStart
-        ? hoverDay
-        : rangeStart
-      : rangeStart;
-
-  const isSingle = effectiveStart === effectiveEnd && effectiveStart !== null;
-  const inRange = (key: string) =>
-    !!effectiveStart &&
-    !!effectiveEnd &&
-    key > effectiveStart &&
-    key < effectiveEnd;
-  const isStart = (key: string) => key === effectiveStart;
-  const isEnd = (key: string) => key === effectiveEnd;
+  const effectiveRange = (r: CalendarRange) => {
+    if (r.end !== null) return { start: r.start, end: r.end };
+    if (hoverDay && hoverDay < r.start)
+      return { start: hoverDay, end: r.start };
+    return {
+      start: r.start,
+      end: hoverDay && hoverDay >= r.start ? hoverDay : r.start,
+    };
+  };
+  const inAnyRange = (key: string) =>
+    ranges.some((r) => {
+      const { start, end } = effectiveRange(r);
+      return key >= start && key <= end;
+    });
+  const isEndpoint = (key: string) =>
+    ranges.some((r) => key === r.start || key === r.end);
+  const isSingle = (key: string) =>
+    ranges.some(
+      (r) => key === r.start && (r.end === null || r.end === r.start),
+    );
   const isBlackout = (key: string) =>
     blackouts.some((b) => key >= b.start && key <= b.end);
+  const isBooked = (key: string) =>
+    bookedRanges.some((b) => key >= b.start && key <= b.end);
+  const isPast = (key: string) => key < todayStr;
 
   const cells: (number | null)[] = [];
   for (let i = 0; i < startDow; i++) cells.push(null);
@@ -65,14 +85,14 @@ export default function Calendar({
       <div className="grid grid-cols-7 mb-2">
         {DAY_LABELS.map((l, i) => (
           <div key={i} className="flex items-center justify-center h-8">
-            <span className="text-[11px] font-medium text-[#767676] uppercase tracking-wider">
+            <span className="text-[11px] font-medium text-[#737373] uppercase tracking-wider">
               {l}
             </span>
           </div>
         ))}
       </div>
 
-      {/* Day grid */}
+      {/* Day grid — full-width 36px cells per Figma */}
       <AnimatePresence mode="popLayout">
         <motion.div
           key={`${year}-${month}`}
@@ -84,62 +104,58 @@ export default function Calendar({
         >
           {rows.map((row, ri) =>
             row.map((day, ci) => {
-              if (!day) return <div key={`${ri}-${ci}`} className="h-10" />;
+              if (!day) return <div key={`${ri}-${ci}`} className="h-9" />;
               const key = dateKey(year, month, day);
               const bo = isBlackout(key);
-              const start = isStart(key);
-              const end = isEnd(key);
-              const mid = inRange(key);
-              const single = isSingle && start;
+              const booked = !bo && isBooked(key);
+              const past = isPast(key);
+              const disabled = bo || booked || past;
+              const endpoint = !disabled && isEndpoint(key);
+              const single = !disabled && isSingle(key);
+              const mid = !disabled && !endpoint && inAnyRange(key);
 
-              const stripBg = mid ? "bg-[rgba(245,73,0,0.10)]" : "";
-
-              let dotBg = "";
-              let dotText = "text-[#0a0a0a]";
-              const dotRound = "rounded-full";
-
-              if (bo) {
-                dotBg = "bg-[#efefef]";
-                dotText = "text-[#b0b0b0] line-through";
-              } else if (start || end || single) {
-                dotBg = "bg-[#f54900]";
-                dotText = "text-white";
+              let cellClass = "text-[#0a0a0a] hover:bg-[#f5f5f5] rounded-lg";
+              if (booked) {
+                cellClass =
+                  "bg-[#d4d4d8] text-[#52525b] line-through rounded-lg";
+              } else if (bo) {
+                cellClass =
+                  "bg-[#efefef] text-[#b0b0b0] line-through rounded-lg";
+              } else if (past) {
+                cellClass = "text-[#b0b0b0] rounded-lg";
+              } else if (endpoint) {
+                cellClass = single
+                  ? "bg-[#f54900] text-white rounded-lg"
+                  : "bg-[#f54900] text-white";
+              } else if (mid) {
+                cellClass =
+                  "bg-[rgba(245,73,0,0.15)] text-[#f54900] font-medium";
               }
 
-              const midText = mid ? "text-[#f54900] font-medium" : "";
-
               return (
-                <div
+                <motion.button
                   key={`${ri}-${ci}`}
-                  className={`relative h-10 flex items-center justify-center ${stripBg} ${
-                    mid && ci === 0 ? "rounded-l-none" : ""
-                  } ${mid && ci === 6 ? "rounded-r-none" : ""} ${
-                    start && !single
-                      ? "rounded-r-none bg-[rgba(245,73,0,0.10)]"
-                      : ""
-                  } ${end && !single ? "rounded-l-none bg-[rgba(245,73,0,0.10)]" : ""}`}
+                  whileHover={!disabled ? { scale: 1.05 } : undefined}
+                  whileTap={!disabled ? { scale: 0.95 } : undefined}
+                  disabled={disabled}
+                  aria-label={
+                    booked
+                      ? `${day} (booked)`
+                      : bo
+                        ? `${day} (blocked)`
+                        : past
+                          ? `${day} (past)`
+                          : undefined
+                  }
+                  className={`flex h-9 items-center justify-center text-[13px] transition-all duration-100 select-none ${cellClass} ${
+                    disabled ? "cursor-default" : "cursor-pointer"
+                  }`}
+                  onClick={() => !disabled && onDayClick(key)}
+                  onMouseEnter={() => !disabled && onDayHover(key)}
+                  onMouseLeave={() => onDayHover(null)}
                 >
-                  {start && !single && (
-                    <div className="absolute right-0 top-0 w-1/2 h-full bg-[rgba(245,73,0,0.10)]" />
-                  )}
-                  {end && !single && (
-                    <div className="absolute left-0 top-0 w-1/2 h-full bg-[rgba(245,73,0,0.10)]" />
-                  )}
-                  <motion.button
-                    whileHover={!bo ? { scale: 1.1 } : undefined}
-                    whileTap={!bo ? { scale: 0.95 } : undefined}
-                    className={`relative z-10 flex items-center justify-center size-9 text-[13px] transition-all duration-100 select-none
-                      ${dotRound} ${dotBg} ${dotText} ${!bo && !start && !end && !single ? midText : ""}
-                      ${!bo && !start && !end && !single && !mid ? "hover:bg-[#f5f5f5]" : ""}
-                      ${bo ? "cursor-default" : "cursor-pointer"}
-                    `}
-                    onClick={() => !bo && onDayClick(key)}
-                    onMouseEnter={() => onDayHover(key)}
-                    onMouseLeave={() => onDayHover(null)}
-                  >
-                    {day}
-                  </motion.button>
-                </div>
+                  {day}
+                </motion.button>
               );
             }),
           )}

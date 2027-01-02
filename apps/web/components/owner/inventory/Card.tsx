@@ -4,10 +4,17 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight, FileWarning, MapPin, Star } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { cn, type Listing } from "./types";
 import StatusBadge from "./StatusBadge";
 
-export default function Card({ listing }: { listing: Listing }) {
+export default function Card({
+  listing,
+  detailHref = `/owner/my-inventory/${listing.id}`,
+}: {
+  listing: Listing;
+  detailHref?: string;
+}) {
   const [saved, setSaved] = useState(false);
   const needsDocs = listing.status === "Needs documents";
 
@@ -21,13 +28,15 @@ export default function Card({ listing }: { listing: Listing }) {
       className="group overflow-hidden rounded-2xl border border-[#e5e5e5] bg-white shadow-[0px_1px_3px_0px_rgba(0,0,0,0.1),0px_1px_2px_-1px_rgba(0,0,0,0.1)] transition-shadow hover:shadow-[0px_10px_25px_-5px_rgba(0,0,0,0.1),0px_8px_10px_-6px_rgba(0,0,0,0.06)]"
     >
       <div className="relative h-44 w-full overflow-hidden bg-[#e5e5e5]">
-        <Image
-          src={listing.image}
-          alt={listing.title}
-          fill
-          unoptimized
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        <Link href={detailHref} aria-label={`View ${listing.title}`}>
+          <Image
+            src={listing.image}
+            alt={listing.title}
+            fill
+            unoptimized
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </Link>
         <StatusBadge
           status={listing.status}
           className="absolute left-3 top-3"
@@ -60,7 +69,11 @@ export default function Card({ listing }: { listing: Listing }) {
 
       <div className="flex flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">
-          <h3 className="text-base text-[#0a0a0a]">{listing.title}</h3>
+          <Link href={detailHref}>
+            <h3 className="text-base text-[#0a0a0a] hover:underline">
+              {listing.title}
+            </h3>
+          </Link>
           <div className="flex items-center gap-1 text-sm text-[#737373]">
             <MapPin className="size-3.5" strokeWidth={1.8} />
             <span>{listing.city}</span>
@@ -71,13 +84,13 @@ export default function Card({ listing }: { listing: Listing }) {
             <span className="text-lg text-[#0a0a0a]">{listing.price}</span>
             <span className="text-sm text-[#737373]">/mo</span>
           </p>
-          <button
-            type="button"
-            aria-label="View listing"
+          <Link
+            href={detailHref}
+            aria-label={`View ${listing.title}`}
             className="flex size-8 items-center justify-center rounded-full text-[#737373] transition-colors hover:bg-[#f5f5f5] hover:text-[#0a0a0a]"
           >
             <ChevronRight className="size-4" strokeWidth={1.5} />
-          </button>
+          </Link>
         </div>
       </div>
     </motion.div>

@@ -62,6 +62,10 @@ export class OrderService {
         quickStatus: true,
         minBookingDuration: true,
         deletedAt: true,
+        attributes: true,
+        blackouts: {
+          select: { startDate: true, endDate: true },
+        },
         pricing: {
           where: { effectiveTo: null },
           select: { pricePerMonth: true, currencyCode: true },
@@ -104,6 +108,39 @@ export class OrderService {
       } else if (currencyCode !== pricing.currencyCode) {
         throw new Error(
           "All billboards in an order must share the same currency",
+        );
+      }
+
+      // Owner-blocked dates (direct/off-platform bookings) are not bookable.
+      const itemStart = item.startDate.slice(0, 10);
+      const itemEnd = item.endDate.slice(0, 10);
+      const toDayNumber = (value: string) => {
+        const [y = 0, m = 1, d = 1] = value.split("-").map(Number);
+        return Date.UTC(y, m - 1, d) / 86_400_000;
+      };
+      const isBlocked = billboard.blackouts.some(
+        (b) =>
+          itemStart <= b.endDate.toISOString().slice(0, 10) &&
+          b.startDate.toISOString().slice(0, 10) <= itemEnd,
+      );
+      if (isBlocked) {
+        throw new Error(
+          `Billboard is unavailable for the selected dates (blocked by owner): ${billboard.name}`,
+        );
+      }
+
+      // Lead time (days notice) persisted by the owner pricing screen.
+      const leadTimeDays = Number(
+        ((billboard.attributes as Record<string, unknown>) ?? {})
+          .leadTimeDays ?? 0,
+      );
+      if (
+        Number.isFinite(leadTimeDays) &&
+        leadTimeDays > 0 &&
+        toDayNumber(itemStart) - toDayNumber(today) < leadTimeDays
+      ) {
+        throw new Error(
+          `Bookings for ${billboard.name} require ${leadTimeDays} days notice`,
         );
       }
 

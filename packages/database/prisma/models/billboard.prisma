@@ -75,6 +75,7 @@ model Billboard {
   reviewer              User?                     @relation("BillboardReviewer", fields: [reviewedBy], references: [id])
   tenant                Tenant?                   @relation(fields: [tenantId], references: [id])
   bookingItems          BookingItem[]
+  blackouts             BillboardBlackout[]
   reviews               Review[]
   verificationDocuments VerificationDocument[]
 
@@ -110,6 +111,28 @@ model BillboardMedia {
   @@unique([billboardId, isPrimary], where: raw("is_primary = true"))
   @@index([billboardId])
   @@map("billboard_media")
+}
+
+/**
+ * Owner-blocked date range (e.g. a direct/off-platform booking).
+ * `dateRange` is a GENERATED ALWAYS column in Postgres; the
+ * `billboard_blackout_no_overlap` exclusion constraint (migration)
+ * prevents a billboard's blackouts from overlapping each other.
+ * Cross-table conflicts with real bookings are checked in the
+ * billboard service (create blackout) and orders service (new order).
+ */
+model BillboardBlackout {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  billboardId String    @map("billboard_id") @db.Uuid
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime  @map("end_date") @db.Date
+  dateRange   Unsupported("daterange")? @map("date_range")
+  reason      String?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  billboard   Billboard @relation(fields: [billboardId], references: [id], onDelete: Cascade)
+
+  @@index([billboardId])
+  @@map("billboard_blackouts")
 }
 
 model BillboardDesignGuideline {

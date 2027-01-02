@@ -92,11 +92,20 @@ export function EditBillboardDrawer({
   open,
   onOpenChange,
   onSaved,
+  loadBillboard = fetchAdminBillboard,
+  saveBillboard = updateBillboard,
+  title = "Edit billboard",
+  description = "Changes save immediately without changing the review status. Meaningful edits to a live billboard notify the owner.",
 }: {
   billboardId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved?: () => void;
+  /** Injected for owner reuse; defaults to the admin endpoints. */
+  loadBillboard?: (id: string) => Promise<AdminBillboardDetail>;
+  saveBillboard?: (id: string, formData: FormData) => Promise<void>;
+  title?: string;
+  description?: string;
 }) {
   const [detail, setDetail] = useState<AdminBillboardDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -133,7 +142,7 @@ export function EditBillboardDrawer({
     setPhotoSizeError("");
     setDocSizeError("");
 
-    fetchAdminBillboard(billboardId)
+    loadBillboard(billboardId)
       .then((data) => {
         if (cancelled) return;
         setDetail(data);
@@ -232,7 +241,7 @@ export function EditBillboardDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, billboardId]);
+  }, [open, billboardId, loadBillboard]);
 
   const toggleRemoved = (id: string) =>
     setRemovedIds((prev) =>
@@ -294,7 +303,7 @@ export function EditBillboardDrawer({
     setBusy(true);
     setError(null);
     try {
-      await updateBillboard(billboardId, formData);
+      await saveBillboard(billboardId, formData);
       onOpenChange(false);
       onSaved?.();
     } catch (err) {
@@ -312,11 +321,8 @@ export function EditBillboardDrawer({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Edit billboard</DialogTitle>
-          <DialogDescription>
-            Changes save immediately without changing the review status.
-            Meaningful edits to a live billboard notify the owner.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         {loading ? (
