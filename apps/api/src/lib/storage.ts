@@ -19,8 +19,21 @@ export class StorageError extends Error {
   }
 }
 
-const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const DOC_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+/**
+ * Shared file-size limit for every upload (photos and documents).
+ * Mirrors `MAX_FILE_SIZE_BYTES` in `apps/web/lib/file-validation.ts` —
+ * the apps are separate runtimes, so the constant/message are duplicated
+ * here as the server-side source of truth; keep them in sync.
+ */
+export const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const FILE_SIZE_ERROR_MESSAGE =
+  "File size exceeds the 5 MB limit. Please upload a smaller file.";
+
+function assertWithinFileSizeLimit(file: File): void {
+  if (file.size > MAX_FILE_SIZE_BYTES) {
+    throw new StorageValidationError(FILE_SIZE_ERROR_MESSAGE);
+  }
+}
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -74,11 +87,7 @@ export async function uploadBillboardPhoto(
       `Invalid photo type "${file.type}". Accepted: JPEG, PNG, WebP.`,
     );
   }
-  if (file.size > PHOTO_MAX_BYTES) {
-    throw new StorageValidationError(
-      `Photo "${file.name}" exceeds 5 MB limit (${(file.size / 1024 / 1024).toFixed(1)} MB).`,
-    );
-  }
+  assertWithinFileSizeLimit(file);
 
   const ext = extFromMime(file.type);
   const filename = sanitizeFilename(file.name.replace(/\.[^.]+$/, ""));
@@ -116,11 +125,7 @@ export async function uploadVerificationDoc(
       `Invalid document type "${file.type}". Accepted: PDF, JPEG, PNG.`,
     );
   }
-  if (file.size > DOC_MAX_BYTES) {
-    throw new StorageValidationError(
-      `Document "${file.name}" exceeds 10 MB limit (${(file.size / 1024 / 1024).toFixed(1)} MB).`,
-    );
-  }
+  assertWithinFileSizeLimit(file);
 
   const ext = extFromMime(file.type);
   const filename = sanitizeFilename(file.name.replace(/\.[^.]+$/, ""));

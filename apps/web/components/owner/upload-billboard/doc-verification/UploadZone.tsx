@@ -2,14 +2,13 @@
 
 import { useRef, useState } from "react";
 import { FileText, Trash2, Upload } from "lucide-react";
+import { MAX_FILE_SIZE_MB, getFileSizeError } from "@/lib/file-validation";
 
 type UploadZoneProps = {
   file?: File | null;
   onFileChangeAction?: (file: File | null) => void;
   className?: string;
 };
-
-const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
 const ALLOWED_DOCUMENT_TYPES = new Set([
   "application/pdf",
   "image/jpeg",
@@ -40,10 +39,11 @@ export default function UploadZone({
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
+    const sizeError = getFileSizeError(selected);
     if (!ALLOWED_DOCUMENT_TYPES.has(selected.type)) {
       setFileError("Choose a PDF, JPG, or PNG file.");
-    } else if (selected.size > MAX_DOCUMENT_SIZE) {
-      setFileError("Documents must be 10 MB or smaller.");
+    } else if (sizeError) {
+      setFileError(sizeError);
     } else {
       setFileError("");
       onFileChangeAction?.(selected);
@@ -119,11 +119,15 @@ export default function UploadZone({
             style={{ fontFamily: "Inter, sans-serif" }}
             className="text-xs text-[#737373] leading-4"
           >
-            Accepted formats: PDF, JPG, PNG · Max 10 MB
+            Accepted formats: PDF, JPG, PNG · Max {MAX_FILE_SIZE_MB} MB
           </span>
         </div>
       </button>
-      {fileError && <p className="mt-2 text-xs text-red-600">{fileError}</p>}
+      {fileError && (
+        <p role="alert" className="mt-2 text-xs text-red-600">
+          {fileError}
+        </p>
+      )}
     </>
   );
 }

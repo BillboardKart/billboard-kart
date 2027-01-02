@@ -27,6 +27,10 @@ import DigitalSections from "@/components/owner/upload-billboard/media-specs/Dig
 import DocumentVerificationStep from "@/components/owner/upload-billboard/doc-verification";
 import { createClient } from "@/lib/supabase/client";
 import { isWithinSupportedCity } from "@/lib/places";
+import {
+  FILE_SIZE_ERROR_MESSAGE,
+  getFileSizeError,
+} from "@/lib/file-validation";
 import Link from "next/link";
 
 type ApiBillboardType = { id: string; name: string; code: string };
@@ -39,7 +43,6 @@ type CreateResponse = {
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
 const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const API_ERROR_FIELDS: Record<string, string> = {
   billboardTypeCode: "billboardType",
@@ -164,16 +167,18 @@ export default function UploadBillboardWizard({
   const handlePhotoSelection = (files: FileList | null) => {
     if (!files) return;
     const selected = Array.from(files);
+    const hasOversizedFile = selected.some((file) => getFileSizeError(file));
     const validFiles = selected.filter(
-      (file) =>
-        ALLOWED_PHOTO_TYPES.has(file.type) && file.size <= MAX_PHOTO_SIZE,
+      (file) => ALLOWED_PHOTO_TYPES.has(file.type) && !getFileSizeError(file),
     );
     const invalidFiles = selected.length - validFiles.length;
     if (validFiles.length) addPhotos(validFiles);
     if (invalidFiles) {
       setErrors({
         ...useBillboardFormStore.getState().errors,
-        photos: "Photos must be JPEG, PNG, or WebP files up to 5 MB each.",
+        photos: hasOversizedFile
+          ? FILE_SIZE_ERROR_MESSAGE
+          : "Photos must be JPEG, PNG, or WebP files.",
       });
     }
   };

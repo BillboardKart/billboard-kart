@@ -30,6 +30,7 @@ import {
   rentalLineSubtotal,
 } from "@repo/pricing";
 import { Button } from "@/components/ui/button";
+import { MAX_FILE_SIZE_MB, getFileSizeError } from "@/lib/file-validation";
 
 // const STEPS = [
 //   { label: "Select Billboards" },
@@ -90,7 +91,17 @@ export default function UploadClient() {
     selection.artworkName ? { name: selection.artworkName } : null,
   );
 
+  const [fileError, setFileError] = useState("");
+
   const onFile = (f: File) => {
+    const sizeError = getFileSizeError(f);
+    if (sizeError) {
+      // Reject oversized files: never store or submit them, keep any
+      // previously selected valid file so the user can replace it.
+      setFileError(sizeError);
+      return;
+    }
+    setFileError("");
     setFile({ name: f.name, size: f.size });
     selection.setArtwork(f.name);
   };
@@ -212,7 +223,7 @@ export default function UploadClient() {
                 Drag &amp; drop or click to upload
               </div>
               <div className="text-xs text-muted-foreground">
-                JPG, PNG, MP4 — Max 50MB
+                JPG, PNG, MP4 — Max {MAX_FILE_SIZE_MB} MB
               </div>
             </div>
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-xs">
@@ -245,9 +256,15 @@ export default function UploadClient() {
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 if (f) onFile(f);
+                e.currentTarget.value = "";
               }}
             />
           </label>
+          {fileError && (
+            <p role="alert" className="mt-3 text-sm text-red-600">
+              {fileError}
+            </p>
+          )}
 
           {/* Preview */}
           {file && (
@@ -299,6 +316,7 @@ export default function UploadClient() {
                     aria-label="Remove"
                     onClick={() => {
                       setFile(null);
+                      setFileError("");
                       selection.setArtwork(null);
                     }}
                     className="grid h-8 w-8 place-items-center rounded-lg border border-border transition hover:text-destructive"
@@ -330,7 +348,10 @@ export default function UploadClient() {
                   t: "Aspect Ratio",
                   d: "Match billboard ratio (e.g. 7:24 for 14×48 ft)",
                 },
-                { t: "File Size", d: "Max 50MB per file — RGB color mode" },
+                {
+                  t: "File Size",
+                  d: `Max ${MAX_FILE_SIZE_MB} MB per file — RGB color mode`,
+                },
               ].map((g) => (
                 <li key={g.t} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">

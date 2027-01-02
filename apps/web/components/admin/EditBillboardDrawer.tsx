@@ -21,6 +21,10 @@ import {
   type AdminBillboardDetail,
 } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
+import {
+  FILE_SIZE_ERROR_MESSAGE,
+  getFileSizeError,
+} from "@/lib/file-validation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
@@ -111,6 +115,8 @@ export function EditBillboardDrawer({
   const [docFiles, setDocFiles] = useState<Partial<Record<DocFieldKey, File>>>(
     {},
   );
+  const [photoSizeError, setPhotoSizeError] = useState("");
+  const [docSizeError, setDocSizeError] = useState("");
 
   const setField = (key: string, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -124,6 +130,8 @@ export function EditBillboardDrawer({
     setRemovedIds([]);
     setNewPhotos([]);
     setDocFiles({});
+    setPhotoSizeError("");
+    setDocSizeError("");
 
     fetchAdminBillboard(billboardId)
       .then((data) => {
@@ -619,10 +627,25 @@ export function EditBillboardDrawer({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
-                  onChange={(e) =>
-                    setNewPhotos(Array.from(e.target.files ?? []))
-                  }
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.files ?? []);
+                    const valid = selected.filter(
+                      (file) => !getFileSizeError(file),
+                    );
+                    setPhotoSizeError(
+                      valid.length < selected.length
+                        ? FILE_SIZE_ERROR_MESSAGE
+                        : "",
+                    );
+                    setNewPhotos(valid);
+                    e.currentTarget.value = "";
+                  }}
                 />
+                {photoSizeError && (
+                  <p role="alert" className="text-xs text-red-600">
+                    {photoSizeError}
+                  </p>
+                )}
                 {newPhotos.length > 0 && (
                   <p className="text-xs text-muted-foreground">
                     {newPhotos.length} new photo
@@ -760,15 +783,27 @@ export function EditBillboardDrawer({
                       accept=".pdf,.jpg,.jpeg,.png"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
+                        e.currentTarget.value = "";
+                        if (!file) return;
+                        if (getFileSizeError(file)) {
+                          setDocSizeError(FILE_SIZE_ERROR_MESSAGE);
+                          return;
+                        }
+                        setDocSizeError("");
                         setDocFiles((prev) => ({
                           ...prev,
-                          [docField.key]: file ?? undefined,
+                          [docField.key]: file,
                         }));
                       }}
                     />
                   </div>
                 ))}
               </div>
+              {docSizeError && (
+                <p role="alert" className="mt-2 text-xs text-red-600">
+                  {docSizeError}
+                </p>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">
                 Replacing a document resets it to pending verification.
               </p>

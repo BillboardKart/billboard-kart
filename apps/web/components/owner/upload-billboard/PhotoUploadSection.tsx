@@ -3,6 +3,7 @@
 import { RefObject } from "react";
 import Image from "next/image";
 import svgPaths from "@/public/svg-oqrko3yzyk";
+import { MAX_FILE_SIZE_MB } from "@/lib/file-validation";
 import { Field } from "./ui";
 
 export default function PhotoUploadSection({
@@ -66,7 +67,7 @@ export default function PhotoUploadSection({
           </span>
           <span className="text-[14px] text-[#0a0a0a]">Upload photos</span>
           <span className="text-[12px] text-[#737373]">
-            Add at least 3 photos
+            Add at least 3 photos · Max {MAX_FILE_SIZE_MB} MB each
           </span>
         </button>
 

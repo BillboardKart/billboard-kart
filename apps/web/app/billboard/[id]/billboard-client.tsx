@@ -29,6 +29,7 @@ import type { Billboard } from "@/lib/billboards";
 import { BackButton } from "@/components/app/BackButton";
 import { useSelection } from "@/lib/selection";
 import { cn } from "@/lib/utils";
+import { MAX_FILE_SIZE_MB } from "@/lib/file-validation";
 
 interface DateBoxProps {
   label: string;
@@ -83,9 +84,7 @@ export default function BillboardClient({
     },
     {
       t: "File Size",
-      d: dg
-        ? `Max ${dg.maxFileSizeMb}MB per file — RGB color mode`
-        : "Max 50MB per file — RGB color mode",
+      d: `Max ${MAX_FILE_SIZE_MB} MB per file — RGB color mode`,
     },
   ];
 
