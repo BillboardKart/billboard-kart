@@ -211,26 +211,29 @@ export default function PricingAndAvailability({
     setSavedMessage(null);
   };
 
+  // Pending ranges waiting to be persisted, including a lone draft day
+  // (single click with no second click yet) as a one-day range.
+  const rangesToPersist = [
+    ...pendingRanges,
+    ...(draftStart ? [{ start: draftStart, end: draftStart }] : []),
+  ];
+
+  /** Refetch detail from the backend so calendar state is server truth. */
+  const refreshFromServer = useCallback(async () => {
+    applyDetail(await fetchOwnerBillboard(billboardId));
+  }, [applyDetail, billboardId]);
+
   const handleMarkBlackout = async () => {
-    if (pendingRanges.length === 0) return;
+    if (rangesToPersist.length === 0) return;
     setBlackoutBusy(true);
     setActionError(null);
     setSavedMessage(null);
     try {
       const created = await createOwnerBlackouts(
         billboardId,
-        pendingRanges.map((r) => ({ startDate: r.start, endDate: r.end })),
+        rangesToPersist.map((r) => ({ startDate: r.start, endDate: r.end })),
       );
-      setBlackouts((prev) => [
-        ...prev,
-        ...created.map((c) => ({
-          id: c.id,
-          start: c.startDate,
-          end: c.endDate,
-        })),
-      ]);
-      setPendingRanges([]);
-      setDraftStart(null);
+      await refreshFromServer();
       setSavedMessage(
         created.length === 1
           ? "Dates blocked successfully."
@@ -251,7 +254,17 @@ export default function PricingAndAvailability({
     setActionError(null);
     try {
       await deleteOwnerBlackout(billboardId, String(id));
-      setBlackouts((prev) => prev.filter((b) => b.id !== id));
+      // Refresh from the backend (keeping any pending selections) rather
+      // than trusting a local filter over the server-confirmed delete.
+      const fresh = await fetchOwnerBillboard(billboardId);
+      setDetail(fresh);
+      setBlackouts(
+        fresh.blackouts.map((b) => ({
+          id: b.id,
+          start: b.startDate,
+          end: b.endDate,
+        })),
+      );
     } catch (err) {
       setActionError(
         err instanceof Error
@@ -278,6 +291,28 @@ export default function PricingAndAvailability({
     setActionError(null);
     setSavedMessage(null);
     try {
+      // Flush pending blocked dates FIRST — the page Save must persist
+      // them too, not just pricing. Success is only reported once both
+      // the blackout batch and the pricing patch have completed; on any
+      // failure the pending ranges stay selected for retry.
+      if (rangesToPersist.length > 0) {
+        const created = await createOwnerBlackouts(
+          billboardId,
+          rangesToPersist.map((r) => ({ startDate: r.start, endDate: r.end })),
+        );
+        // Reflect the persisted rows immediately and clear the pending
+        // selection so a pricing failure below can't re-submit them.
+        setBlackouts((prev) => [
+          ...prev,
+          ...created.map((c) => ({
+            id: c.id,
+            start: c.startDate,
+            end: c.endDate,
+          })),
+        ]);
+        setPendingRanges([]);
+        setDraftStart(null);
+      }
       const formData = new FormData();
       formData.append(
         "data",

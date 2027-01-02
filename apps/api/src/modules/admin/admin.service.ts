@@ -356,6 +356,12 @@ export class AdminReviewService {
           },
         },
         reviewer: { select: { fullName: true } },
+        // Explicit blackouts (id/reason) for the admin availability view;
+        // the list select above only feeds the merged `bookings` windows.
+        blackouts: {
+          select: { id: true, startDate: true, endDate: true, reason: true },
+          orderBy: { startDate: "asc" },
+        },
         verificationDocuments: {
           select: {
             id: true,
@@ -423,6 +429,12 @@ export class AdminReviewService {
         ...row.owner,
         emailVerifiedAt: row.owner.emailVerifiedAt?.toISOString() ?? null,
       },
+      blackouts: row.blackouts.map((b) => ({
+        id: b.id,
+        startDate: b.startDate.toISOString().slice(0, 10),
+        endDate: b.endDate.toISOString().slice(0, 10),
+        reason: b.reason,
+      })),
       verificationDocuments: verificationDocuments.map((doc) => ({
         ...doc,
         expiresAt: doc.expiresAt?.toISOString() ?? null,

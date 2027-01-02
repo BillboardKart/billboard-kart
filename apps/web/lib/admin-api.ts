@@ -223,6 +223,13 @@ export interface AdminBillboardDetail {
     reviewedAt: string | null;
     rejectionReason: string | null;
   }>;
+  /** Owner-blocked ranges from the same persisted rows every role reads. */
+  blackouts: Array<{
+    id: string;
+    startDate: string;
+    endDate: string;
+    reason: string | null;
+  }>;
 }
 
 interface AdminBillboardDetailResponse {
@@ -236,6 +243,7 @@ interface AdminBillboardDetailResponse {
     location: AdminBillboardDetail["location"];
     owner: AdminBillboardDetail["owner"];
     verificationDocuments: AdminBillboardDetail["verificationDocuments"];
+    blackouts?: AdminBillboardDetail["blackouts"];
   };
   error?: string;
 }
@@ -350,6 +358,7 @@ export async function fetchAdminBillboard(
     location,
     owner,
     verificationDocuments,
+    blackouts,
     ...listItem
   } = payload.data;
   return {
@@ -363,6 +372,7 @@ export async function fetchAdminBillboard(
     location,
     owner,
     verificationDocuments,
+    blackouts: blackouts ?? [],
   };
 }
 

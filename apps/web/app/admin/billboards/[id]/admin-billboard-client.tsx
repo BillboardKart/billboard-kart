@@ -3,6 +3,7 @@
 import {
   BadgeCheck,
   Building2,
+  CalendarOff,
   Check,
   CheckCircle2,
   Clock3,
@@ -110,6 +111,27 @@ function avatarColorFor(name: string): string {
 function formatMoney(value: number, currencyCode: string): string {
   const symbol = currencyCode === "INR" ? "₹" : `${currencyCode} `;
   return `${symbol}${value.toLocaleString("en-IN")}`;
+}
+
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/** YYYY-MM-DD -> "10 Mar 2999" (parts-based; no timezone shift). */
+function formatDateOnly(iso: string): string {
+  const [y = "", m = 1, d = 1] = iso.split("-").map(Number);
+  return `${d} ${SHORT_MONTHS[m - 1] ?? ""} ${y}`.trim();
 }
 
 function isValidCoord(lat: number, lng: number): boolean {
@@ -319,6 +341,14 @@ export default function AdminBillboardClient({
   const formatType = formatTypeRaw
     ? formatTypeRaw.charAt(0).toUpperCase() + formatTypeRaw.slice(1)
     : "";
+  const leadTimeRaw =
+    detail?.edit.attributes && typeof detail.edit.attributes === "object"
+      ? Number((detail.edit.attributes as Record<string, unknown>).leadTimeDays)
+      : NaN;
+  const leadTimeDays =
+    Number.isFinite(leadTimeRaw) && leadTimeRaw > 0
+      ? Math.trunc(leadTimeRaw)
+      : null;
   const allowedFileTypes = billboard?.designGuidelines?.allowedFileTypes ?? [];
 
   const documentRows: DocRow[] = useMemo(() => {
@@ -699,18 +729,43 @@ export default function AdminBillboardClient({
                           }
                           unavailable={billboard.monthlyPrice <= 0}
                         />
-                        {/* No mounting-fee or lead-time field exists yet (see audit). */}
                         <SpecRow
                           icon={Wrench}
                           label="Mounting fee"
-                          value="Not provided"
-                          unavailable
+                          value={
+                            detail.edit.printingCost != null
+                              ? formatMoney(
+                                  detail.edit.printingCost,
+                                  detail.currencyCode,
+                                )
+                              : "Not provided"
+                          }
+                          unavailable={detail.edit.printingCost == null}
                         />
                         <SpecRow
                           icon={Clock3}
                           label="Lead time"
-                          value="Not provided"
-                          unavailable
+                          value={
+                            leadTimeDays != null
+                              ? `${leadTimeDays} day${leadTimeDays === 1 ? "" : "s"} notice`
+                              : "Not provided"
+                          }
+                          unavailable={leadTimeDays == null}
+                        />
+                        <SpecRow
+                          icon={CalendarOff}
+                          label="Blocked dates"
+                          value={
+                            detail.blackouts.length > 0
+                              ? detail.blackouts
+                                  .map(
+                                    (b) =>
+                                      `${formatDateOnly(b.startDate)} – ${formatDateOnly(b.endDate)}`,
+                                  )
+                                  .join(", ")
+                              : "None"
+                          }
+                          unavailable={detail.blackouts.length === 0}
                         />
                       </div>
                     </div>
